@@ -7,10 +7,6 @@ void recommencer(Jeu& jeu)
     jeu = Jeu{};
 }
 
-bool victoire(const Jeu& jeu)
-{
-    return jeu.prochaine == jeu.balises.size();
-}
 
 void avancer(Jeu& jeu, float dx, float dy, float secondes)
 {

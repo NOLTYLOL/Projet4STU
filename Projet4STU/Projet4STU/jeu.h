@@ -11,9 +11,6 @@ struct Rectangle {
 
 struct Jeu {
     Rectangle joueur{368, 168, 64, 64};
-    std::array<Rectangle, 3> balises{{
-        {80, 80, 32, 32}, {680, 440, 32, 32}, {400, 120, 32, 32}
-    }};
     std::size_t prochaine = 0;
 };
 
