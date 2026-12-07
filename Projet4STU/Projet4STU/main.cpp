@@ -13,7 +13,7 @@ int main(int, char**)
 
     SDL_Window* fenetre = nullptr;
     SDL_Renderer* rendu = nullptr;
-    if (!SDL_CreateWindowAndRenderer("Les trois balises", largeurFenetre,
+    if (!SDL_CreateWindowAndRenderer("Paname Invaders", largeurFenetre,
         hauteurFenetre, 0, &fenetre, &rendu)) {
         SDL_Log("Fenetre : %s", SDL_GetError());
         SDL_Quit();
@@ -30,6 +30,11 @@ int main(int, char**)
             if (e.type == SDL_EVENT_QUIT) {
                 enCours = false;
             }
+            if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat &&
+                e.key.scancode == SDL_SCANCODE_ESCAPE) {
+				enCours = false;
+            }
+          
         }
         if (!enCours) break;
 
@@ -37,8 +42,8 @@ int main(int, char**)
         const float dt = std::min((maintenant - precedent) / 1.0e9f, 0.05f);
         precedent = maintenant;
         const bool* touches = SDL_GetKeyboardState(nullptr);
-        const float dx = touches[SDL_SCANCODE_RIGHT] - touches[SDL_SCANCODE_LEFT];
-        const float dy = touches[SDL_SCANCODE_DOWN] - touches[SDL_SCANCODE_UP];
+        const float dx = touches[SDL_SCANCODE_D] - touches[SDL_SCANCODE_A];
+        const float dy = touches[SDL_SCANCODE_S] - touches[SDL_SCANCODE_W];
 
         avancer(jeu, dx, dy, dt);
         if (!dessiner(rendu, jeu)) {
