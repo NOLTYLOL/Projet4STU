@@ -3,7 +3,22 @@
 #include "affichage.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
 #include <algorithm>
+#include <string>
+
+SDL_Texture* chargerImage(SDL_Renderer* rendu, const char* nom)
+{
+    const char* base = SDL_GetBasePath();
+    if (!base) {
+        SDL_Log("Dossier du jeu : %s", SDL_GetError());
+        return nullptr;
+    }
+    const std::string chemin = std::string(base) + "assets/" + nom;
+    SDL_Texture* image = IMG_LoadTexture(rendu, chemin.c_str());
+    if (!image) SDL_Log("Chargement de %s : %s", chemin.c_str(), SDL_GetError());
+    return image;
+}
 
 int main(int, char**)
 {
@@ -24,6 +39,15 @@ int main(int, char**)
 
     Background background;
     if (!chargerBackground(rendu, background)) {
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_Texture* imageJoueur = chargerImage(rendu, "joueur.png");
+    if (!imageJoueur) {
+        detruireBackground(background);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
@@ -58,7 +82,7 @@ int main(int, char**)
 
         avancer(jeu, dx, dy, dt);
         avancerBackground(background, dt);
-        if (!dessiner(rendu, jeu, background)) {
+        if (!dessiner(rendu, jeu, background, imageJoueur)) {
             SDL_Log("Dessin : %s", SDL_GetError());
             codeSortie = 1;
             break;
@@ -66,6 +90,7 @@ int main(int, char**)
         SDL_Delay(16);
     }
 
+    SDL_DestroyTexture(imageJoueur);
     detruireBackground(background);
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);

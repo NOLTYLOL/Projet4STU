@@ -3,4 +3,4 @@
 #include "jeu.h"
 #include <SDL3/SDL_render.h>
 
-bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background);
+bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background, SDL_Texture* imageJoueur);
