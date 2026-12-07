@@ -10,7 +10,7 @@ struct Rectangle {
 };
 
 struct Jeu {
-    Rectangle joueur{368, 168, 64, 64};
+    Rectangle joueur{368, 168, 65, 30};
     std::size_t prochaine = 0;
 };
 
