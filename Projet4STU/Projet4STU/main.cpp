@@ -1,3 +1,4 @@
+#include "Background.h"
 #include "jeu.h"
 #include "affichage.h"
 #include <SDL3/SDL.h>
@@ -20,6 +21,15 @@ int main(int, char**)
         return 1;
     }
 
+
+    Background background;
+    if (!chargerBackground(rendu, background)) {
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
+
     Jeu jeu;
     Uint64 precedent = SDL_GetTicksNS();
     bool enCours = true;
@@ -27,7 +37,8 @@ int main(int, char**)
     while (enCours) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
-            if (e.type == SDL_EVENT_QUIT) {
+            if (e.type == SDL_EVENT_QUIT ||
+                (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_ESCAPE)) {
                 enCours = false;
             }
         }
@@ -37,11 +48,12 @@ int main(int, char**)
         const float dt = std::min((maintenant - precedent) / 1.0e9f, 0.05f);
         precedent = maintenant;
         const bool* touches = SDL_GetKeyboardState(nullptr);
-        const float dx = touches[SDL_SCANCODE_RIGHT] - touches[SDL_SCANCODE_LEFT];
-        const float dy = touches[SDL_SCANCODE_DOWN] - touches[SDL_SCANCODE_UP];
+        const float dx = static_cast<float>(touches[SDL_SCANCODE_RIGHT] - touches[SDL_SCANCODE_LEFT]);
+        const float dy = static_cast<float>(touches[SDL_SCANCODE_DOWN] - touches[SDL_SCANCODE_UP]);
 
         avancer(jeu, dx, dy, dt);
-        if (!dessiner(rendu, jeu)) {
+        avancerBackground(background, dt);
+        if (!dessiner(rendu, jeu, background)) {
             SDL_Log("Dessin : %s", SDL_GetError());
             codeSortie = 1;
             break;
@@ -49,8 +61,10 @@ int main(int, char**)
         SDL_Delay(16);
     }
 
+    detruireBackground(background);
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
     SDL_Quit();
     return codeSortie;
 }
+

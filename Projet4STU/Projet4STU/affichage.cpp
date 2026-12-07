@@ -10,12 +10,13 @@ namespace {
     }
 }
 
-bool dessiner(SDL_Renderer* rendu, const Jeu& jeu)
+bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background)
 {
-    const bool gagne = victoire(jeu);
-    if (!SDL_SetRenderDrawColor(rendu, 20, gagne ? 95 : 30,
-        gagne ? 58 : 48, 255) ||
+    if (!SDL_SetRenderDrawColor(rendu, 20, 30, 48, 255) ||
         !SDL_RenderClear(rendu)) {
+        return false;
+    }
+    if (!dessinerBackground(rendu, background)) {
         return false;
     }
     return remplir(rendu, jeu.joueur, 255, 180, 65) && SDL_RenderPresent(rendu);

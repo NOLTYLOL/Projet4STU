@@ -2,14 +2,6 @@
 #include <algorithm>
 #include <cmath>
 
-namespace {
-    bool seRecouvrent(const Rectangle& a, const Rectangle& b)
-    {
-        return a.x < b.x + b.w && a.x + a.w > b.x &&
-            a.y < b.y + b.h && a.y + a.h > b.y;
-    }
-}
-
 void recommencer(Jeu& jeu)
 {
     jeu = Jeu{};
@@ -32,7 +24,4 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
 
     joueur.x = std::clamp(joueur.x, 0.0f, largeurFenetre - joueur.w);
     joueur.y = std::clamp(joueur.y, 0.0f, hauteurFenetre - joueur.h);
-    if (!victoire(jeu) && seRecouvrent(joueur, jeu.balises[jeu.prochaine])) {
-        ++jeu.prochaine;
-    }
 }
