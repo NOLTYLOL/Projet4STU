@@ -114,7 +114,11 @@ int main(int, char**)
             if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat &&
                 e.key.scancode == SDL_SCANCODE_ESCAPE) {
                 enCours = false;
+            }
 
+            if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat &&
+                e.key.scancode == SDL_SCANCODE_R) {
+                recommencer(jeu);
             }
         }
         
