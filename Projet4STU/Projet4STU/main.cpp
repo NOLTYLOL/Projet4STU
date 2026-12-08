@@ -87,6 +87,19 @@ int main(int, char**)
         return 1;
     }
 
+    SDL_Texture* imageEnnemisHit = chargerImage(rendu, "ennemisHit.png");
+    if (!imageEnnemisHit) {
+        SDL_DestroyTexture(imageEnnemis);
+        SDL_DestroyTexture(imageFlamme);
+        SDL_DestroyTexture(imageJoueur);
+        SDL_DestroyTexture(imageProjectile);
+        detruireBackground(background);
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
+
     Jeu jeu;
     Uint64 precedent = SDL_GetTicksNS();
     bool enCours = true;
@@ -119,7 +132,7 @@ int main(int, char**)
 
         avancer(jeu, dx, dy, dt);
         avancerBackground(background, dt);
-        if (!dessiner(rendu, jeu, background, imageJoueur, imageEnnemis, imageFlamme, imageProjectile)) {
+        if (!dessiner(rendu, jeu, background, imageJoueur, imageEnnemis, imageFlamme, imageProjectile, imageEnnemisHit)) {
             SDL_Log("Dessin : %s", SDL_GetError());
             codeSortie = 1;
             break;
@@ -130,6 +143,7 @@ int main(int, char**)
     if (imageFlamme) SDL_DestroyTexture(imageFlamme);
     SDL_DestroyTexture(imageProjectile);
     SDL_DestroyTexture(imageJoueur);
+    SDL_DestroyTexture(imageEnnemisHit);
     SDL_DestroyTexture(imageEnnemis);
     detruireBackground(background);
     SDL_DestroyRenderer(rendu);

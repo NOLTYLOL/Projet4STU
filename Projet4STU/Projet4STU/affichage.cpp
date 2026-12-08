@@ -13,7 +13,8 @@ namespace {
 }
 
 bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
-    SDL_Texture* imageJoueur, SDL_Texture* imageEnnemis, SDL_Texture* imageFlamme, SDL_Texture* imageProjectile)
+    SDL_Texture* imageJoueur, SDL_Texture* imageEnnemis, SDL_Texture* imageFlamme,
+    SDL_Texture* imageProjectile, SDL_Texture* imageEnnemisHit)
 {
     if (!SDL_SetRenderDrawColor(rendu, 20, 30, 48, 255) ||
         !SDL_RenderClear(rendu)) {
@@ -95,9 +96,10 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
         }
     }
     for (const Ennemi& e : jeu.ennemis) {
-        if (imageEnnemis) {
+        SDL_Texture* textureEnnemi = (e.tempsHit > 0.0f && imageEnnemisHit) ? imageEnnemisHit : imageEnnemis;
+        if (textureEnnemi) {
             const SDL_FRect destination{ e.hitbox.x, e.hitbox.y, e.hitbox.w, e.hitbox.h };
-            if (!SDL_RenderTexture(rendu, imageEnnemis, nullptr, &destination)) {
+            if (!SDL_RenderTexture(rendu, textureEnnemi, nullptr, &destination)) {
                 return false;
             }
         }

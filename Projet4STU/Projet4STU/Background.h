@@ -11,13 +11,13 @@ struct Calque {
 struct Background {
     std::array<Calque, 17> plans{ {
         {"skycolor.png", 0.00},
-        {"moon.png", 0.02},
+        {"moon.png", 0.00},
         {"skycloud.png", 0.05},
         {"backhill.png", 0.10},
+        {"eifeltower.png", 0.05},
         {"backbuilding3.png", 0.15},
         {"backbuilding2.png", 0.20},
         {"backbuilding1.png", 0.25},
-        {"eifeltower.png", 0.1},
         {"watercolor.png", 0.00},
         {"reflectcloud.png", 0.05},
         {"reflecteiffeltower.png", 0.1},

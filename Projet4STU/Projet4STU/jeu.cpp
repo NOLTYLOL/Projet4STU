@@ -71,6 +71,10 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
     }
     jeu.cooldownTir = std::max(0.0f, jeu.cooldownTir - secondes);
 
+    for (Ennemi& ennemi : jeu.ennemis) {
+        ennemi.tempsHit = std::max(0.0f, ennemi.tempsHit - secondes);
+    }
+
     for (Projectile& p : jeu.projectiles) {
         p.hitbox.x += p.vitesseX * secondes;
     }
@@ -82,6 +86,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
                 for (Ennemi& ennemi : jeu.ennemis) {
                     if (ennemi.hp > 0 && seRecouvrent(ennemi.hitbox, p.hitbox)) {
                         ennemi.hp -= p.damage;
+                        ennemi.tempsHit = 0.1f;
                         return true;
                     }
                 }

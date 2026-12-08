@@ -14,6 +14,7 @@ struct Rectangle {
 struct Ennemi {
     Rectangle hitbox;
     int hp = 3;
+    float tempsHit = 0.0f;
 };
 
 struct Projectile {

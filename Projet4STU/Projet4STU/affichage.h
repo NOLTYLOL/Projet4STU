@@ -5,4 +5,4 @@
 
 bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
     SDL_Texture* imageJoueur, SDL_Texture* imageEnnemis, SDL_Texture* imageFlamme = nullptr,
-    SDL_Texture* imageProjectile = nullptr);
+    SDL_Texture* imageProjectile = nullptr, SDL_Texture* imageEnnemisHit = nullptr);
