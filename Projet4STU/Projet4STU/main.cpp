@@ -29,7 +29,7 @@ int main(int, char**)
 
     SDL_Window* fenetre = nullptr;
     SDL_Renderer* rendu = nullptr;
-    if (!SDL_CreateWindowAndRenderer("Paname Invaders", largeurFenetre,
+    if (!SDL_CreateWindowAndRenderer("Parinvaders", largeurFenetre,
         hauteurFenetre, 0, &fenetre, &rendu)) {
         SDL_Log("Fenetre : %s", SDL_GetError());
         SDL_Quit();
@@ -47,6 +47,15 @@ int main(int, char**)
 
     SDL_Texture* imageJoueur = chargerImage(rendu, "joueur.png");
     if (!imageJoueur) {
+        detruireBackground(background);
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_Texture* imageEnnemis = chargerImage(rendu, "ennemis.png");
+    if (!imageEnnemis) {
         detruireBackground(background);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
@@ -82,7 +91,7 @@ int main(int, char**)
 
         avancer(jeu, dx, dy, dt);
         avancerBackground(background, dt);
-        if (!dessiner(rendu, jeu, background, imageJoueur)) {
+        if (!dessiner(rendu, jeu, background, imageJoueur, imageEnnemis)) {
             SDL_Log("Dessin : %s", SDL_GetError());
             codeSortie = 1;
             break;
@@ -91,6 +100,7 @@ int main(int, char**)
     }
 
     SDL_DestroyTexture(imageJoueur);
+    SDL_DestroyTexture(imageEnnemis);
     detruireBackground(background);
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
