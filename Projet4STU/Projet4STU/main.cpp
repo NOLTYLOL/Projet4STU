@@ -36,23 +36,43 @@ int main(int, char**)
         return 1;
     }
 
-
-    Background background;
-    if (!chargerBackground(rendu, background)) {
+    SDL_Texture* imageProjectile = chargerImage(rendu, "projectiles.png");
+    if (!imageProjectile) {
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
         return 1;
     }
+    SDL_SetTextureScaleMode(imageProjectile, SDL_SCALEMODE_NEAREST);
 
+    Background background;
+    if (!chargerBackground(rendu, background)) {
+        SDL_DestroyTexture(imageProjectile);
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
     SDL_Texture* imageJoueur = chargerImage(rendu, "joueur.png");
     if (!imageJoueur) {
+        SDL_DestroyTexture(imageProjectile);
         detruireBackground(background);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
         return 1;
     }
+    SDL_Texture* imageFlamme = chargerImage(rendu, "flamme.png");
+    if (!imageFlamme) {
+        SDL_DestroyTexture(imageJoueur);
+        SDL_DestroyTexture(imageProjectile);
+        detruireBackground(background);
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
+    SDL_SetTextureScaleMode(imageFlamme, SDL_SCALEMODE_NEAREST);
 
     Jeu jeu;
     Uint64 precedent = SDL_GetTicksNS();
@@ -79,10 +99,13 @@ int main(int, char**)
         const bool* touches = SDL_GetKeyboardState(nullptr);
         const float dx = touches[SDL_SCANCODE_D] - touches[SDL_SCANCODE_A];
         const float dy = touches[SDL_SCANCODE_S] - touches[SDL_SCANCODE_W];
+        if (touches[SDL_SCANCODE_SPACE]) {
+            tirer(jeu);
+        }
 
         avancer(jeu, dx, dy, dt);
         avancerBackground(background, dt);
-        if (!dessiner(rendu, jeu, background, imageJoueur)) {
+        if (!dessiner(rendu, jeu, background, imageJoueur, imageFlamme, imageProjectile)) {
             SDL_Log("Dessin : %s", SDL_GetError());
             codeSortie = 1;
             break;
@@ -90,6 +113,8 @@ int main(int, char**)
         SDL_Delay(16);
     }
 
+    if (imageFlamme) SDL_DestroyTexture(imageFlamme);
+    SDL_DestroyTexture(imageProjectile);
     SDL_DestroyTexture(imageJoueur);
     detruireBackground(background);
     SDL_DestroyRenderer(rendu);

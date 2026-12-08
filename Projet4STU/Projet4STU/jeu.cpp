@@ -7,6 +7,18 @@ void recommencer(Jeu& jeu)
     jeu = Jeu{};
 }
 
+void tirer(Jeu& jeu)
+{
+    if (jeu.cooldownTir > 0.0f) return;
+
+    constexpr float w = 24.0f;
+    constexpr float h = 16.0f;
+    const float x = jeu.joueur.x + jeu.joueur.w - 6.0f;
+    const float y = jeu.joueur.y + (jeu.joueur.h - h) * 0.5f;
+
+    jeu.projectiles.push_back(Projectile{ { x, y, w, h }, 600.0f });
+    jeu.cooldownTir = 0.2f;
+}
 
 void avancer(Jeu& jeu, float dx, float dy, float secondes)
 {
@@ -18,6 +30,41 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         joueur.y += dy / longueur * vitesse * secondes;
     }
 
+    jeu.propulseurActif = (dx > 0.0f);
+    if (jeu.propulseurActif) {
+        jeu.tempsFlamme += secondes;
+    }
+    else {
+        jeu.tempsFlamme = 0.0f;
+    }
+
     joueur.x = std::clamp(joueur.x, 0.0f, largeurFenetre - joueur.w);
     joueur.y = std::clamp(joueur.y, 0.0f, hauteurFenetre - joueur.h);
+
+    constexpr float frameNeutre = (nbFramesJoueur - 1) / 2.0f;
+    constexpr float vitesseInclinaison = 18.0f;
+    float cible = frameNeutre;
+    if (dy < 0.0f) {
+        cible = static_cast<float>(nbFramesJoueur - 1);
+    } else if (dy > 0.0f) {
+        cible = 0.0f;
+    }
+
+    const float pas = vitesseInclinaison * secondes;
+    if (jeu.inclinaisonJoueur < cible) {
+        jeu.inclinaisonJoueur = std::min(jeu.inclinaisonJoueur + pas, cible);
+    } else if (jeu.inclinaisonJoueur > cible) {
+        jeu.inclinaisonJoueur = std::max(jeu.inclinaisonJoueur - pas, cible);
+    }
+    jeu.cooldownTir = std::max(0.0f, jeu.cooldownTir - secondes);
+
+    for (Projectile& p : jeu.projectiles) {
+        p.hitbox.x += p.vitesseX * secondes;
+    }
+
+    jeu.projectiles.erase(
+        std::remove_if(jeu.projectiles.begin(), jeu.projectiles.end(),
+            [](const Projectile& p) { return p.hitbox.x > largeurFenetre; }),
+        jeu.projectiles.end()
+    );
 }

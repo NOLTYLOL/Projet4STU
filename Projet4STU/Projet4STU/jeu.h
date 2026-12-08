@@ -1,19 +1,32 @@
 #pragma once
 #include <array>
+#include <vector>
 #include <cstddef>
 
 inline constexpr int largeurFenetre = 800;
 inline constexpr int hauteurFenetre = 600;
+inline constexpr int nbFramesJoueur = 7;
 
 struct Rectangle {
     float x, y, w, h;
 };
 
+struct Projectile {
+    Rectangle hitbox;
+    float vitesseX = 600.0f;
+};
+
 struct Jeu {
-    Rectangle joueur{368, 168, 65, 30};
+    Rectangle joueur{ 368, 168, 65, 30 };
+    float inclinaisonJoueur = 3.0f;
+    bool propulseurActif = false;
+    float tempsFlamme = 0.0f;
+    std::vector<Projectile> projectiles;
+    float cooldownTir = 0.0f;
     std::size_t prochaine = 0;
 };
 
 void recommencer(Jeu& jeu);
+void tirer(Jeu& jeu);  
 void avancer(Jeu& jeu, float dx, float dy, float secondes);
 bool victoire(const Jeu& jeu);
