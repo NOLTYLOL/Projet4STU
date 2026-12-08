@@ -23,6 +23,9 @@ struct Jeu {
     float tempsFlamme = 0.0f;
     std::vector<Projectile> projectiles;
     float cooldownTir = 0.0f;
+    Rectangle ennemis[1]{
+        {500, 250, 64, 64}
+    };
     std::size_t prochaine = 0;
 };
 
