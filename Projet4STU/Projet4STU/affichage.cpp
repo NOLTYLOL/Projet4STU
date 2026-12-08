@@ -94,14 +94,16 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
             return false;
         }
     }
-    if (imageEnnemis) {
-        const SDL_FRect destination{ jeu.ennemis[0].x, jeu.ennemis[0].y, jeu.ennemis[0].w, jeu.ennemis[0].h };
-        if (!SDL_RenderTexture(rendu, imageEnnemis, nullptr, &destination)) {
+    for (const Ennemi& e : jeu.ennemis) {
+        if (imageEnnemis) {
+            const SDL_FRect destination{ e.hitbox.x, e.hitbox.y, e.hitbox.w, e.hitbox.h };
+            if (!SDL_RenderTexture(rendu, imageEnnemis, nullptr, &destination)) {
+                return false;
+            }
+        }
+        else if (!remplir(rendu, e.hitbox, 255, 180, 65)) {
             return false;
         }
-    }
-    else if (!remplir(rendu, jeu.ennemis[0], 255, 180, 65)) {
-        return false;
     }
 
     return SDL_RenderPresent(rendu);

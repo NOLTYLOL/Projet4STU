@@ -11,15 +11,15 @@ struct Rectangle {
     float x, y, w, h;
 };
 
-struct ennemi {
-	int hp = 3;
-    Rectangle {};
+struct Ennemi {
+    Rectangle hitbox;
+    int hp = 3;
 };
 
 struct Projectile {
     Rectangle hitbox;
     float vitesseX = 600.0f;
-	int damage = 1;
+    int damage = 1;
 };
 
 struct Jeu {
@@ -29,8 +29,8 @@ struct Jeu {
     float tempsFlamme = 0.0f;
     std::vector<Projectile> projectiles;
     float cooldownTir = 0.0f;
-    Rectangle ennemis[1{
-        {500, 250, 64, 64}
+    std::vector<Ennemi> ennemis{
+        { { 500, 250, 64, 64 }, 3 }
     };
     std::size_t prochaine = 0;
 };
@@ -40,4 +40,3 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes);
 bool victoire(const Jeu& jeu);
 void tirer(Jeu& jeu);
 bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile);
-//bool death(const Jeu& jeu, const hp& vie, const Projectile& projectile);

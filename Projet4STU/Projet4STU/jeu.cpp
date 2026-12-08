@@ -79,8 +79,9 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         std::remove_if(jeu.projectiles.begin(), jeu.projectiles.end(),
             [&jeu](const Projectile& p) {
                 if (p.hitbox.x > largeurFenetre) return true;
-                for (const Rectangle& ennemi : jeu.ennemis) {
-                    if (seRecouvrent(ennemi, p.hitbox)) {
+                for (Ennemi& ennemi : jeu.ennemis) {
+                    if (ennemi.hp > 0 && seRecouvrent(ennemi.hitbox, p.hitbox)) {
+                        ennemi.hp -= p.damage;
                         return true;
                     }
                 }
@@ -88,15 +89,10 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
             }),
         jeu.projectiles.end()
     );
-}
 
-//bool death(const Jeu& jeu, hp& vie, Projectile projectile) {
-//    if (projectile.damage > 0) {
-//        vie.ennemis -= projectile.damage ;
-//    }
-//
-//	if (vie.ennemis == 0) {
-//		return true;
-//	}
-//    return false;
-//}
+    jeu.ennemis.erase(
+        std::remove_if(jeu.ennemis.begin(), jeu.ennemis.end(),
+            [](const Ennemi& e) { return e.hp <= 0; }),
+        jeu.ennemis.end()
+    );
+}
