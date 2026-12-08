@@ -33,3 +33,4 @@ void recommencer(Jeu& jeu);
 void tirer(Jeu& jeu);  
 void avancer(Jeu& jeu, float dx, float dy, float secondes);
 bool victoire(const Jeu& jeu);
+bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile);

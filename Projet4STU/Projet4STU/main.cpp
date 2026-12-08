@@ -6,6 +6,7 @@
 #include <SDL3_image/SDL_image.h>
 #include <algorithm>
 #include <string>
+#include <iostream>
 
 SDL_Texture* chargerImage(SDL_Renderer* rendu, const char* nom)
 {
@@ -99,10 +100,11 @@ int main(int, char**)
             }
             if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat &&
                 e.key.scancode == SDL_SCANCODE_ESCAPE) {
-				enCours = false;
+                enCours = false;
+
             }
-          
         }
+        
         if (!enCours) break;
 
         const Uint64 maintenant = SDL_GetTicksNS();

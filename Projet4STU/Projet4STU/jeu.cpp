@@ -1,11 +1,23 @@
 #include "jeu.h"
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 
 void recommencer(Jeu& jeu)
 {
     jeu = Jeu{};
 }
+
+bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile)
+{
+    if (ennemis.x < projectile.x + projectile.w && ennemis.x + ennemis.w > projectile.x &&
+        ennemis.y < projectile.y + projectile.h && ennemis.y + ennemis.h > projectile.y) {
+		std::cout << "Collision détectée entre l'ennemi et le projectile !" << std::endl;
+        return true;
+    }
+    return false;
+}
+
 
 void tirer(Jeu& jeu)
 {
@@ -60,11 +72,22 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
 
     for (Projectile& p : jeu.projectiles) {
         p.hitbox.x += p.vitesseX * secondes;
+        for (const Rectangle& ennemi : jeu.ennemis) {
+            seRecouvrent(ennemi, p.hitbox);
+        }
     }
 
     jeu.projectiles.erase(
         std::remove_if(jeu.projectiles.begin(), jeu.projectiles.end(),
-            [](const Projectile& p) { return p.hitbox.x > largeurFenetre; }),
+            [&jeu](const Projectile& p) {
+                if (p.hitbox.x > largeurFenetre) return true;
+                for (const Rectangle& ennemi : jeu.ennemis) {
+                    if (seRecouvrent(ennemi, p.hitbox)) {
+                        return true;
+                    }
+                }
+                return false;
+            }),
         jeu.projectiles.end()
     );
 }
