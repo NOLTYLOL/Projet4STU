@@ -12,7 +12,8 @@ bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile)
 {
     if (ennemis.x < projectile.x + projectile.w && ennemis.x + ennemis.w > projectile.x &&
         ennemis.y < projectile.y + projectile.h && ennemis.y + ennemis.h > projectile.y) {
-		std::cout << "Collision détectée entre l'ennemi et le projectile !" << std::endl;
+
+
         return true;
     }
     return false;
@@ -89,13 +90,13 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
     );
 }
 
-bool death(const Jeu& jeu, hp& vie, Projectile projectile) {
-    if (projectile.damage > 0) {
-        vie.ennemis -= projectile.damage ;
-    }
-
-	if (vie.ennemis == 0) {
-		return true;
-	}
-    return false;
-}
+//bool death(const Jeu& jeu, hp& vie, Projectile projectile) {
+//    if (projectile.damage > 0) {
+//        vie.ennemis -= projectile.damage ;
+//    }
+//
+//	if (vie.ennemis == 0) {
+//		return true;
+//	}
+//    return false;
+//}
