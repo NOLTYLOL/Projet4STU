@@ -72,9 +72,6 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
 
     for (Projectile& p : jeu.projectiles) {
         p.hitbox.x += p.vitesseX * secondes;
-        for (const Rectangle& ennemi : jeu.ennemis) {
-            seRecouvrent(ennemi, p.hitbox);
-        }
     }
 
     jeu.projectiles.erase(
