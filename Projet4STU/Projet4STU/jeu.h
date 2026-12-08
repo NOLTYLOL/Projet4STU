@@ -11,9 +11,16 @@ struct Rectangle {
     float x, y, w, h;
 };
 
+struct hp {
+	int ennemis = 1;
+	int  joueur = 3;
+};
+
+
 struct Projectile {
     Rectangle hitbox;
     float vitesseX = 600.0f;
+	int damage = 1;
 };
 
 struct Jeu {
@@ -30,6 +37,7 @@ struct Jeu {
 };
 
 void recommencer(Jeu& jeu);
-void tirer(Jeu& jeu);  
 void avancer(Jeu& jeu, float dx, float dy, float secondes);
 bool victoire(const Jeu& jeu);
+void tirer(Jeu& jeu);
+bool death(const Jeu& jeu, const hp& vie, const damage& degats);
