@@ -13,7 +13,7 @@ namespace {
 }
 
 bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
-    SDL_Texture* imageJoueur, SDL_Texture* imageFlamme, SDL_Texture* imageProjectile, SDL_Texture* imageEnnemis)
+    SDL_Texture* imageJoueur, SDL_Texture* imageEnnemis, SDL_Texture* imageFlamme, SDL_Texture* imageProjectile)
 {
     if (!SDL_SetRenderDrawColor(rendu, 20, 30, 48, 255) ||
         !SDL_RenderClear(rendu)) {
@@ -100,14 +100,9 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
             return false;
         }
     }
-
     else if (!remplir(rendu, jeu.ennemis[0], 255, 180, 65)) {
-        return imageEnnemis;
+        return false;
     }
 
-
-    else if (!remplir(rendu, jeu.joueur, 255, 180, 65)) {
-        return imageJoueur;
-    }
     return SDL_RenderPresent(rendu);
 }

@@ -76,6 +76,9 @@ int main(int, char**)
 
     SDL_Texture* imageEnnemis = chargerImage(rendu, "ennemis.png");
     if (!imageEnnemis) {
+        SDL_DestroyTexture(imageFlamme);
+        SDL_DestroyTexture(imageJoueur);
+        SDL_DestroyTexture(imageProjectile);
         detruireBackground(background);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
