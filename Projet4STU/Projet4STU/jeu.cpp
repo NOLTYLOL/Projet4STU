@@ -91,3 +91,14 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         jeu.projectiles.end()
     );
 }
+
+bool death(const Jeu& jeu, hp& vie, Projectile projectile) {
+    if (projectile.damage > 0) {
+        vie.ennemis -= projectile.damage ;
+    }
+
+	if (vie.ennemis == 0) {
+		return true;
+	}
+    return false;
+}
