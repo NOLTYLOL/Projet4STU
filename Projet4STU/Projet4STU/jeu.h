@@ -41,4 +41,4 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes);
 bool victoire(const Jeu& jeu);
 void tirer(Jeu& jeu);
 bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile);
-bool death(const Jeu& jeu, const hp& vie, const damage& degats);
+bool death(const Jeu& jeu, const hp& vie, const Projectile& projectile);
