@@ -32,7 +32,7 @@ void tirer(Jeu& jeu)
     const float y = jeu.joueur.y + (jeu.joueur.h - h) * 0.5f;
 
     jeu.projectiles.push_back(Projectile{ { x, y, w, h }, 600.0f });
-    jeu.cooldownTir = 0.05f;
+    jeu.cooldownTir = 0.1f;
 }
 
 void avancer(Jeu& jeu, float dx, float dy, float secondes)
@@ -79,7 +79,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
            jeu.niveau.apparitions[jeu.prochaine].distance <= jeu.distance) {
         const Apparition& a = jeu.niveau.apparitions[jeu.prochaine];
         const float y = a.vague * (hauteurFenetre / 8.0f);
-        jeu.ennemis.push_back(Ennemi{ { static_cast<float>(largeurFenetre), y, 64.0f, 64.0f }, 3 });
+        jeu.ennemis.push_back(Ennemi{ { static_cast<float>(largeurFenetre), y, 64.0f, 64.0f }, 5 });
         jeu.prochaine++;
     }
 
@@ -99,7 +99,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
                 for (Ennemi& ennemi : jeu.ennemis) {
                     if (ennemi.hp > 0 && seRecouvrent(ennemi.hitbox, p.hitbox)) {
                         ennemi.hp -= p.damage;
-                        ennemi.tempsHit = 0.1f;
+                        ennemi.tempsHit = 0.05f;
                         if (ennemi.hp <= 0) {
                             jeu.score += 100;
                         }
