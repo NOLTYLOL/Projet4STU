@@ -113,6 +113,11 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
 	SDL_RenderDebugTextFormat(rendu, 11.0f, 11.0f, "Score : %d", jeu.score); //ouais on a ajouté de l'ombre pour que ça se voit mieux
     SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
     SDL_RenderDebugTextFormat(rendu, 10.0f, 10.0f, "Score : %d", jeu.score);
+    SDL_SetRenderScale(rendu, 2.0f, 2.0f);
+    SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+    SDL_RenderDebugTextFormat(rendu, 151.0f, 11.0f, "Niveau : %s", jeu.niveau.titre.c_str());
+    SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+    SDL_RenderDebugTextFormat(rendu, 150.0f, 10.0f, "Niveau : %s", jeu.niveau.titre.c_str());
     SDL_SetRenderScale(rendu, 1.0f, 1.0f);
 
     return SDL_RenderPresent(rendu);
