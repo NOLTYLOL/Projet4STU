@@ -5,7 +5,9 @@
 
 void recommencer(Jeu& jeu)
 {
+    Niveau sauvegarde = jeu.niveau;
     jeu = Jeu{};
+    jeu.niveau = sauvegarde;
 }
 
 bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile)
@@ -30,7 +32,7 @@ void tirer(Jeu& jeu)
     const float y = jeu.joueur.y + (jeu.joueur.h - h) * 0.5f;
 
     jeu.projectiles.push_back(Projectile{ { x, y, w, h }, 600.0f });
-    jeu.cooldownTir = 0.2f;
+    jeu.cooldownTir = 0.05f;
 }
 
 void avancer(Jeu& jeu, float dx, float dy, float secondes)
@@ -71,8 +73,19 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
     }
     jeu.cooldownTir = std::max(0.0f, jeu.cooldownTir - secondes);
 
+    jeu.distance += jeu.niveau.vitesseDefilement * secondes;
+
+    while (jeu.prochaine < jeu.niveau.apparitions.size() &&
+           jeu.niveau.apparitions[jeu.prochaine].distance <= jeu.distance) {
+        const Apparition& a = jeu.niveau.apparitions[jeu.prochaine];
+        const float y = a.vague * (hauteurFenetre / 8.0f);
+        jeu.ennemis.push_back(Ennemi{ { static_cast<float>(largeurFenetre), y, 64.0f, 64.0f }, 3 });
+        jeu.prochaine++;
+    }
+
     for (Ennemi& ennemi : jeu.ennemis) {
         ennemi.tempsHit = std::max(0.0f, ennemi.tempsHit - secondes);
+        ennemi.hitbox.x -= 150.0f * secondes;
     }
 
     for (Projectile& p : jeu.projectiles) {

@@ -101,6 +101,11 @@ int main(int, char**)
     }
 
     Jeu jeu;
+    if (!chargerNiveau("level/Level1.txt", jeu.niveau)) {
+        const char* base = SDL_GetBasePath();
+        if (base) chargerNiveau(std::string(base) + "level/Level1.txt", jeu.niveau);
+    }
+    background.vitesse = jeu.niveau.vitesseDefilement;
     Uint64 precedent = SDL_GetTicksNS();
     bool enCours = true;
     int codeSortie = 0;
@@ -155,4 +160,3 @@ int main(int, char**)
     SDL_Quit();
     return codeSortie;
 }
-

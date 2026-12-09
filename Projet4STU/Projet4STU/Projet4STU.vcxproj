@@ -136,11 +136,13 @@ xcopy /E /I /Y "$(ProjectDir)assets" "$(TargetDir)assets\"</Command>
     <ClCompile Include="Background.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="affichage.cpp" />
+    <ClCompile Include="niveau.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="affichage.h" />
     <ClInclude Include="background.h" />
     <ClInclude Include="jeu.h" />
+    <ClInclude Include="niveau.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

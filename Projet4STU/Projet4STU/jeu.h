@@ -1,4 +1,5 @@
 #pragma once
+#include "niveau.h"
 #include <array>
 #include <vector>
 #include <cstddef>
@@ -30,12 +31,11 @@ struct Jeu {
     float tempsFlamme = 0.0f;
     std::vector<Projectile> projectiles;
     float cooldownTir = 0.0f;
-    std::vector<Ennemi> ennemis{
-        { { 500, 250, 64, 64 }, 3 },
-        { { 530, 200, 64, 64 }, 3 }
-    };
+    std::vector<Ennemi> ennemis;
     std::size_t prochaine = 0;
     int score = 0;
+    float distance = 0.0f;
+    Niveau niveau;
 };
 
 void recommencer(Jeu& jeu);
