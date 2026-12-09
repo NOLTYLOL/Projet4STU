@@ -31,9 +31,11 @@ struct Jeu {
     std::vector<Projectile> projectiles;
     float cooldownTir = 0.0f;
     std::vector<Ennemi> ennemis{
-        { { 500, 250, 64, 64 }, 3 }
+        { { 500, 250, 64, 64 }, 3 },
+        { { 530, 200, 64, 64 }, 3 }
     };
     std::size_t prochaine = 0;
+    int score = 0;
 };
 
 void recommencer(Jeu& jeu);

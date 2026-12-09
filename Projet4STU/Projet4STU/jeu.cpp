@@ -87,6 +87,9 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
                     if (ennemi.hp > 0 && seRecouvrent(ennemi.hitbox, p.hitbox)) {
                         ennemi.hp -= p.damage;
                         ennemi.tempsHit = 0.1f;
+                        if (ennemi.hp <= 0) {
+                            jeu.score += 100;
+                        }
                         return true;
                     }
                 }
