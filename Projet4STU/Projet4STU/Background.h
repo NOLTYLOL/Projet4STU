@@ -26,7 +26,7 @@ struct Background {
         {"riversidebuilding.png", 0.45},
         {"riverbankwithpeople.png", 0.50},
         {"barge river.png", 0.70},
-        {"frontforest.png", 5.00}
+        {"frontforest.png", 3.00}
     } };
     double cameraX = 0.0;
     double vitesse = 200.0;
