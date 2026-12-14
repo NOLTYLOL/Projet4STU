@@ -12,10 +12,20 @@ struct Rectangle {
     float x, y, w, h;
 };
 
+enum class TypeEnnemi {
+    Basique = 0,
+    Rapide = 1,
+    Tank = 2
+};
+
 struct Ennemi {
     Rectangle hitbox;
     int hp = 0;
     float tempsHit = 0.0f;
+    TypeEnnemi type = TypeEnnemi::Basique;
+    float vitesseX = 150.0f;
+    int points = 100;
+    float age = 0.0f;
 };
 
 struct Projectile {

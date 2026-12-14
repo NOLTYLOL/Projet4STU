@@ -158,14 +158,29 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
         }
     }
     for (const Ennemi& e : jeu.ennemis) {
-        SDL_Texture* textureEnnemi = (e.tempsHit > 0.0f && imageEnnemisHit) ? imageEnnemisHit : imageEnnemis;
+        const bool enHit = (e.tempsHit > 0.0f && imageEnnemisHit);
+        SDL_Texture* textureEnnemi = enHit ? imageEnnemisHit : imageEnnemis;
+
+        Uint8 r = 255, g = 255, b = 255;
+        if (!enHit) {
+            switch (e.type) {
+            case TypeEnnemi::Rapide: r = 100; g = 220; b = 255; break;
+            case TypeEnnemi::Tank:   r = 255; g = 110; b = 90;  break;
+            case TypeEnnemi::Basique:
+            default: break;
+            }
+        }
+
         if (textureEnnemi) {
+            SDL_SetTextureColorMod(textureEnnemi, r, g, b);
             const SDL_FRect destination{ e.hitbox.x, e.hitbox.y, e.hitbox.w, e.hitbox.h };
-            if (!SDL_RenderTexture(rendu, textureEnnemi, nullptr, &destination)) {
+            const bool ok = SDL_RenderTexture(rendu, textureEnnemi, nullptr, &destination);
+            SDL_SetTextureColorMod(textureEnnemi, 255, 255, 255);
+            if (!ok) {
                 return false;
             }
         }
-        else if (!remplir(rendu, e.hitbox, 255, 180, 65)) {
+        else if (!remplir(rendu, e.hitbox, r, g, b)) {
             return false;
         }
     }
