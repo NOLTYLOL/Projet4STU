@@ -3,6 +3,20 @@
 #include <cmath>
 #include <iostream>
 
+namespace {
+    Ennemi creerEnnemi(int type, float x, float y)
+    {
+        switch (type) {
+        case 1:
+            return Ennemi{ { x, y, 48.0f, 48.0f }, 2, 0.0f, TypeEnnemi::Rapide, 260.0f, 150 };
+        case 2:
+            return Ennemi{ { x, y, 80.0f, 80.0f }, 12, 0.0f, TypeEnnemi::Tank, 90.0f, 300 };
+        default:
+            return Ennemi{ { x, y, 64.0f, 64.0f }, 5, 0.0f, TypeEnnemi::Basique, 150.0f, 100 };
+        }
+    }
+}
+
 void recommencer(Jeu& jeu)
 {
     Niveau sauvegarde = jeu.niveau;
@@ -91,13 +105,18 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
            jeu.niveau.apparitions[jeu.prochaine].distance <= jeu.distance) {
         const Apparition& a = jeu.niveau.apparitions[jeu.prochaine];
         const float y = a.vague * (hauteurFenetre / 8.0f);
-        jeu.ennemis.push_back(Ennemi{ { static_cast<float>(largeurFenetre), y, 64.0f, 64.0f }, 5 });
+        jeu.ennemis.push_back(creerEnnemi(a.type, static_cast<float>(largeurFenetre), y));
         jeu.prochaine++;
     }
 
     for (Ennemi& ennemi : jeu.ennemis) {
         ennemi.tempsHit = std::max(0.0f, ennemi.tempsHit - secondes);
-        ennemi.hitbox.x -= 150.0f * secondes;
+        ennemi.age += secondes;
+        ennemi.hitbox.x -= ennemi.vitesseX * secondes;
+        if (ennemi.type == TypeEnnemi::Rapide) {
+            ennemi.hitbox.y += std::sin(ennemi.age * 5.0f) * 120.0f * secondes;
+            ennemi.hitbox.y = std::clamp(ennemi.hitbox.y, 0.0f, hauteurFenetre - ennemi.hitbox.h);
+        }
         if (jeu.tempsInvincible <= 0.0f && ennemi.hp > 0 && seRecouvrent(ennemi.hitbox, jeu.joueur)) {
             if (jeu.vies > 0) {
                 jeu.vies -= 1;
@@ -119,7 +138,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
                         ennemi.hp -= p.damage;
                         ennemi.tempsHit = 0.05f;
                         if (ennemi.hp <= 0) {
-                            jeu.score += 100;
+                            jeu.score += ennemi.points;
                         }
                         return true;
                     }
