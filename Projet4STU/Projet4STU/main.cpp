@@ -5,8 +5,25 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
 #include <algorithm>
+#include <fstream>
 #include <string>
 #include <iostream>
+
+void chargerNiveauCourant(Jeu& jeu, Background& background)
+{
+    jeu = Jeu{};
+    std::ifstream test("level/Level1.txt");
+    if (test) {
+        test.close();
+        chargerNiveau("level/Level1.txt", jeu.niveau);
+    }
+    else {
+        const char* base = SDL_GetBasePath();
+        const std::string chemin = std::string(base ? base : "") + "level/Level1.txt";
+        chargerNiveau(chemin, jeu.niveau);
+    }
+    background.vitesse = jeu.niveau.vitesseDefilement;
+}
 
 SDL_Texture* chargerImage(SDL_Renderer* rendu, const char* nom)
 {
@@ -101,11 +118,7 @@ int main(int, char**)
     }
 
     Jeu jeu;
-    if (!chargerNiveau("level/Level1.txt", jeu.niveau)) {
-        const char* base = SDL_GetBasePath();
-        if (base) chargerNiveau(std::string(base) + "level/Level1.txt", jeu.niveau);
-    }
-    background.vitesse = jeu.niveau.vitesseDefilement;
+    chargerNiveauCourant(jeu, background);
     Uint64 precedent = SDL_GetTicksNS();
     bool enCours = true;
     int codeSortie = 0;
@@ -116,14 +129,10 @@ int main(int, char**)
                 (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_ESCAPE)) {
                 enCours = false;
             }
-            if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat &&
-                e.key.scancode == SDL_SCANCODE_ESCAPE) {
-                enCours = false;
-            }
 
             if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat &&
                 e.key.scancode == SDL_SCANCODE_R) {
-                recommencer(jeu);
+                chargerNiveauCourant(jeu, background);
             }
         }
         
@@ -133,8 +142,8 @@ int main(int, char**)
         const float dt = std::min((maintenant - precedent) / 1.0e9f, 0.05f);
         precedent = maintenant;
         const bool* touches = SDL_GetKeyboardState(nullptr);
-        const float dx = touches[SDL_SCANCODE_D] - touches[SDL_SCANCODE_A];
-        const float dy = touches[SDL_SCANCODE_S] - touches[SDL_SCANCODE_W];
+        const float dx = static_cast<float>(touches[SDL_SCANCODE_D]) - static_cast<float>(touches[SDL_SCANCODE_A]);
+        const float dy = static_cast<float>(touches[SDL_SCANCODE_S]) - static_cast<float>(touches[SDL_SCANCODE_W]);
         if (touches[SDL_SCANCODE_SPACE]) {
             tirer(jeu);
         }

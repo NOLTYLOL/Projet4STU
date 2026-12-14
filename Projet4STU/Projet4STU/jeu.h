@@ -34,6 +34,8 @@ struct Jeu {
     std::vector<Ennemi> ennemis;
     std::size_t prochaine = 0;
     int score = 0;
+    int vies = 3;
+    float tempsInvincible = 0.0f;
     float distance = 0.0f;
     Niveau niveau;
 };

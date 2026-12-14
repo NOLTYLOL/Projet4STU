@@ -10,6 +10,15 @@ void recommencer(Jeu& jeu)
     jeu.niveau = sauvegarde;
 }
 
+bool victoire(const Jeu& jeu)
+{
+    return jeu.niveau.erreur.empty()
+        && jeu.vies > 0
+        && jeu.distance >= jeu.niveau.fin
+        && jeu.prochaine >= jeu.niveau.apparitions.size()
+        && jeu.ennemis.empty();
+}
+
 bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile)
 {
     if (ennemis.x < projectile.x + projectile.w && ennemis.x + ennemis.w > projectile.x &&
@@ -37,6 +46,8 @@ void tirer(Jeu& jeu)
 
 void avancer(Jeu& jeu, float dx, float dy, float secondes)
 {
+    if (!jeu.niveau.erreur.empty()) return;
+
     constexpr float vitesse = 240.0f;
     Rectangle& joueur = jeu.joueur;
     const float longueur = std::sqrt(dx * dx + dy * dy);
@@ -72,6 +83,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         jeu.inclinaisonJoueur = std::max(jeu.inclinaisonJoueur - pas, cible);
     }
     jeu.cooldownTir = std::max(0.0f, jeu.cooldownTir - secondes);
+    jeu.tempsInvincible = std::max(0.0f, jeu.tempsInvincible - secondes);
 
     jeu.distance += jeu.niveau.vitesseDefilement * secondes;
 
@@ -86,6 +98,12 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
     for (Ennemi& ennemi : jeu.ennemis) {
         ennemi.tempsHit = std::max(0.0f, ennemi.tempsHit - secondes);
         ennemi.hitbox.x -= 150.0f * secondes;
+        if (jeu.tempsInvincible <= 0.0f && ennemi.hp > 0 && seRecouvrent(ennemi.hitbox, jeu.joueur)) {
+            if (jeu.vies > 0) {
+                jeu.vies -= 1;
+            }
+            jeu.tempsInvincible = 1.0f;
+        }
     }
 
     for (Projectile& p : jeu.projectiles) {
@@ -113,7 +131,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
 
     jeu.ennemis.erase(
         std::remove_if(jeu.ennemis.begin(), jeu.ennemis.end(),
-            [](const Ennemi& e) { return e.hp <= 0; }),
+            [](const Ennemi& e) { return e.hp <= 0 || e.hitbox.x + e.hitbox.w < 0.0f; }),
         jeu.ennemis.end()
     );
 }

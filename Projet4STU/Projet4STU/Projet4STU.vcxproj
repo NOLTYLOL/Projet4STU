@@ -114,7 +114,8 @@
     <PostBuildEvent>
       <Command>copy /Y "C:\Dev\SDL3\lib\x64\SDL3.dll" "$(TargetDir)SDL3.dll"
 copy /Y "C:\Dev\SDL3_image\lib\x64\SDL3_image.dll" "$(TargetDir)SDL3_image.dll"
-xcopy /E /I /Y "$(ProjectDir)assets" "$(TargetDir)assets\"</Command>
+xcopy /E /I /Y "$(ProjectDir)assets" "$(TargetDir)assets\"
+xcopy /E /I /Y "$(ProjectDir)level" "$(TargetDir)level\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
