@@ -117,3 +117,4 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         jeu.ennemis.end()
     );
 }
+
