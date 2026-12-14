@@ -37,11 +37,16 @@ struct Jeu {
     int vies = 3;
     float tempsInvincible = 0.0f;
     float distance = 0.0f;
+    bool dansMenu = true;
+    bool dansOptions = false;
+    int choixMenu = 0;
+    float tempsMenu = 0.0f;
     Niveau niveau;
 };
 
 void recommencer(Jeu& jeu);
 void avancer(Jeu& jeu, float dx, float dy, float secondes);
 bool victoire(const Jeu& jeu);
+bool defaite(const Jeu& jeu);
 void tirer(Jeu& jeu);
 bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile);

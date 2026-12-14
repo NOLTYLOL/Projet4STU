@@ -117,6 +117,35 @@ int main(int, char**)
         return 1;
     }
 
+    SDL_Texture* imageVictoire = chargerImage(rendu, "victoire.png");
+    if (!imageVictoire) {
+        SDL_DestroyTexture(imageEnnemisHit);
+        SDL_DestroyTexture(imageEnnemis);
+        SDL_DestroyTexture(imageFlamme);
+        SDL_DestroyTexture(imageJoueur);
+        SDL_DestroyTexture(imageProjectile);
+        detruireBackground(background);
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_Texture* imageDefaite = chargerImage(rendu, "defaite.png");
+    if (!imageDefaite) {
+        SDL_DestroyTexture(imageVictoire);
+        SDL_DestroyTexture(imageEnnemisHit);
+        SDL_DestroyTexture(imageEnnemis);
+        SDL_DestroyTexture(imageFlamme);
+        SDL_DestroyTexture(imageJoueur);
+        SDL_DestroyTexture(imageProjectile);
+        detruireBackground(background);
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
+
     Jeu jeu;
     chargerNiveauCourant(jeu, background);
     Uint64 precedent = SDL_GetTicksNS();
@@ -125,14 +154,56 @@ int main(int, char**)
     while (enCours) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
-            if (e.type == SDL_EVENT_QUIT ||
-                (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_ESCAPE)) {
+            if (e.type == SDL_EVENT_QUIT) {
                 enCours = false;
             }
-
-            if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat &&
-                e.key.scancode == SDL_SCANCODE_R) {
-                chargerNiveauCourant(jeu, background);
+            if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
+                const SDL_Scancode touche = e.key.scancode;
+                if (jeu.dansMenu) {
+                    if (jeu.dansOptions) {
+                        if (touche == SDL_SCANCODE_ESCAPE || touche == SDL_SCANCODE_RETURN || touche == SDL_SCANCODE_SPACE) {
+                            jeu.dansOptions = false;
+                            jeu.tempsMenu = 0.0f;
+                        }
+                    }
+                    else {
+                        if (touche == SDL_SCANCODE_ESCAPE) {
+                            enCours = false;
+                        }
+                        else if (touche == SDL_SCANCODE_W || touche == SDL_SCANCODE_UP) {
+                            jeu.choixMenu = (jeu.choixMenu + 2) % 3;
+                            jeu.tempsMenu = 0.0f;
+                        }
+                        else if (touche == SDL_SCANCODE_S || touche == SDL_SCANCODE_DOWN) {
+                            jeu.choixMenu = (jeu.choixMenu + 1) % 3;
+                            jeu.tempsMenu = 0.0f;
+                        }
+                        else if (touche == SDL_SCANCODE_RETURN || touche == SDL_SCANCODE_SPACE) {
+                            if (jeu.choixMenu == 0) {
+                                chargerNiveauCourant(jeu, background);
+                                jeu.dansMenu = false;
+                            }
+                            else if (jeu.choixMenu == 1) {
+                                jeu.dansOptions = true;
+                                jeu.tempsMenu = 0.0f;
+                            }
+                            else if (jeu.choixMenu == 2) {
+                                enCours = false;
+                            }
+                        }
+                    }
+                }
+                else {
+                    if (touche == SDL_SCANCODE_ESCAPE) {
+                        jeu.dansMenu = true;
+                        jeu.dansOptions = false;
+                        jeu.tempsMenu = 0.0f;
+                    }
+                    else if (touche == SDL_SCANCODE_R) {
+                        chargerNiveauCourant(jeu, background);
+                        jeu.dansMenu = false;
+                    }
+                }
             }
         }
         
@@ -149,8 +220,11 @@ int main(int, char**)
         }
 
         avancer(jeu, dx, dy, dt);
-        avancerBackground(background, dt);
-        if (!dessiner(rendu, jeu, background, imageJoueur, imageEnnemis, imageFlamme, imageProjectile, imageEnnemisHit)) {
+        if (!victoire(jeu) && !defaite(jeu)) {
+            avancerBackground(background, dt);
+        }
+
+        if (!dessiner(rendu, jeu, background, imageJoueur, imageEnnemis, imageFlamme, imageProjectile, imageEnnemisHit, imageVictoire, imageDefaite)) {
             SDL_Log("Dessin : %s", SDL_GetError());
             codeSortie = 1;
             break;
@@ -161,6 +235,8 @@ int main(int, char**)
     if (imageFlamme) SDL_DestroyTexture(imageFlamme);
     SDL_DestroyTexture(imageProjectile);
     SDL_DestroyTexture(imageJoueur);
+    SDL_DestroyTexture(imageDefaite);
+    SDL_DestroyTexture(imageVictoire);
     SDL_DestroyTexture(imageEnnemisHit);
     SDL_DestroyTexture(imageEnnemis);
     detruireBackground(background);

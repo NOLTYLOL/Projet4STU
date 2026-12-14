@@ -10,11 +10,26 @@ namespace {
         return SDL_SetRenderDrawColor(rendu, rouge, vert, bleu, 255)
             && SDL_RenderFillRect(rendu, &zone);
     }
+
+    void dessinerFlecheMenu(SDL_Renderer* rendu, float x, float y)
+    {
+        remplir(rendu, { x, y + 5.0f, 22.0f, 8.0f }, 220, 25, 25);
+        remplir(rendu, { x + 18.0f, y, 4.0f, 18.0f }, 220, 25, 25);
+        remplir(rendu, { x + 22.0f, y + 2.0f, 4.0f, 14.0f }, 220, 25, 25);
+        remplir(rendu, { x + 26.0f, y + 4.0f, 4.0f, 10.0f }, 220, 25, 25);
+        remplir(rendu, { x + 30.0f, y + 6.0f, 4.0f, 6.0f }, 220, 25, 25);
+        remplir(rendu, { x + 34.0f, y + 8.0f, 3.0f, 2.0f }, 220, 25, 25);
+
+        remplir(rendu, { x + 3.0f, y + 7.0f, 18.0f, 4.0f }, 255, 255, 255);
+        remplir(rendu, { x + 21.0f, y + 5.0f, 3.0f, 8.0f }, 255, 255, 255);
+        remplir(rendu, { x + 24.0f, y + 7.0f, 4.0f, 4.0f }, 255, 255, 255);
+    }
 }
 
 bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
     SDL_Texture* imageJoueur, SDL_Texture* imageEnnemis, SDL_Texture* imageFlamme,
-    SDL_Texture* imageProjectile, SDL_Texture* imageEnnemisHit)
+    SDL_Texture* imageProjectile, SDL_Texture* imageEnnemisHit,
+    SDL_Texture* imageVictoire, SDL_Texture* imageDefaite)
 {
     if (!SDL_SetRenderDrawColor(rendu, 20, 30, 48, 255) ||
         !SDL_RenderClear(rendu)) {
@@ -22,6 +37,48 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
     }
     if (!dessinerBackground(rendu, background)) {
         return false;
+    }
+
+    if (jeu.dansMenu) {
+        remplir(rendu, { 210.0f, 175.0f, 380.0f, 230.0f }, 0, 0, 0);
+        remplir(rendu, { 220.0f, 191.0f, 360.0f, 198.0f }, 255, 255, 255);
+
+        const bool curseurVisible = (static_cast<int>(jeu.tempsMenu * 2.5f) % 2 == 0);
+
+        if (jeu.dansOptions) {
+            SDL_SetRenderDrawColor(rendu, 220, 25, 25, 255);
+            SDL_SetRenderScale(rendu, 2.0f, 2.0f);
+            SDL_RenderDebugTextFormat(rendu, 122.0f, 104.0f, "options");
+            SDL_SetRenderScale(rendu, 1.0f, 1.0f);
+
+            SDL_SetRenderDrawColor(rendu, 20, 20, 20, 255);
+            SDL_RenderDebugTextFormat(rendu, 245.0f, 245.0f, "WASD / ZQSD : Deplacer le vaisseau");
+            SDL_RenderDebugTextFormat(rendu, 245.0f, 268.0f, "ESPACE      : Tirer");
+            SDL_RenderDebugTextFormat(rendu, 245.0f, 291.0f, "R           : Recharger le niveau");
+            SDL_RenderDebugTextFormat(rendu, 245.0f, 314.0f, "ECHAP       : Retour au menu");
+
+            if (curseurVisible) {
+                dessinerFlecheMenu(rendu, 276.0f, 347.0f);
+            }
+            SDL_SetRenderDrawColor(rendu, 220, 25, 25, 255);
+            SDL_SetRenderScale(rendu, 2.0f, 2.0f);
+            SDL_RenderDebugTextFormat(rendu, 170.0f, 174.0f, "retour");
+            SDL_SetRenderScale(rendu, 1.0f, 1.0f);
+        }
+        else {
+            if (curseurVisible) {
+                dessinerFlecheMenu(rendu, 276.0f, 231.0f + static_cast<float>(jeu.choixMenu) * 40.0f);
+            }
+
+            SDL_SetRenderDrawColor(rendu, 220, 25, 25, 255);
+            SDL_SetRenderScale(rendu, 2.0f, 2.0f);
+            SDL_RenderDebugTextFormat(rendu, 170.0f, 116.0f, "start");
+            SDL_RenderDebugTextFormat(rendu, 170.0f, 136.0f, "options");
+            SDL_RenderDebugTextFormat(rendu, 170.0f, 156.0f, "quit");
+            SDL_SetRenderScale(rendu, 1.0f, 1.0f);
+        }
+
+        return SDL_RenderPresent(rendu);
     }
 
     const bool afficherJoueur = (jeu.tempsInvincible <= 0.0f)
@@ -140,6 +197,43 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
         SDL_RenderDebugTextFormat(rendu, 56.0f, 265.0f, "%s", jeu.niveau.erreur.c_str());
         SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
         SDL_RenderDebugTextFormat(rendu, 56.0f, 295.0f, "Corrigez le fichier puis appuyez sur R pour recharger.");
+    }
+
+    if (victoire(jeu)) {
+        if (imageVictoire) {
+            const SDL_FRect pleinEcran{ 0.0f, 0.0f, static_cast<float>(largeurFenetre), static_cast<float>(hauteurFenetre) };
+            if (!SDL_RenderTexture(rendu, imageVictoire, nullptr, &pleinEcran)) {
+                return false;
+            }
+        }
+        else {
+            remplir(rendu, { 0.0f, 0.0f, static_cast<float>(largeurFenetre), static_cast<float>(hauteurFenetre) }, 255, 255, 255);
+        }
+
+        SDL_SetRenderScale(rendu, 2.0f, 2.0f);
+        SDL_SetRenderDrawColor(rendu, 25, 160, 55, 255);
+        SDL_RenderDebugTextFormat(rendu, 128.0f, 264.0f, "Score final : %d", jeu.score);
+        SDL_SetRenderScale(rendu, 1.0f, 1.0f);
+        SDL_SetRenderDrawColor(rendu, 40, 40, 40, 255);
+        SDL_RenderDebugTextFormat(rendu, 280.0f, 568.0f, "R : Rejouer   |   ECHAP : Menu");
+    }
+    else if (defaite(jeu)) {
+        if (imageDefaite) {
+            const SDL_FRect pleinEcran{ 0.0f, 0.0f, static_cast<float>(largeurFenetre), static_cast<float>(hauteurFenetre) };
+            if (!SDL_RenderTexture(rendu, imageDefaite, nullptr, &pleinEcran)) {
+                return false;
+            }
+        }
+        else {
+            remplir(rendu, { 0.0f, 0.0f, static_cast<float>(largeurFenetre), static_cast<float>(hauteurFenetre) }, 255, 255, 255);
+        }
+
+        SDL_SetRenderScale(rendu, 2.0f, 2.0f);
+        SDL_SetRenderDrawColor(rendu, 210, 30, 30, 255);
+        SDL_RenderDebugTextFormat(rendu, 128.0f, 264.0f, "Score final : %d", jeu.score);
+        SDL_SetRenderScale(rendu, 1.0f, 1.0f);
+        SDL_SetRenderDrawColor(rendu, 40, 40, 40, 255);
+        SDL_RenderDebugTextFormat(rendu, 280.0f, 568.0f, "R : Rejouer   |   ECHAP : Menu");
     }
 
     return SDL_RenderPresent(rendu);

@@ -19,6 +19,11 @@ bool victoire(const Jeu& jeu)
         && jeu.ennemis.empty();
 }
 
+bool defaite(const Jeu& jeu)
+{
+    return jeu.vies <= 0;
+}
+
 bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile)
 {
     if (ennemis.x < projectile.x + projectile.w && ennemis.x + ennemis.w > projectile.x &&
@@ -33,6 +38,7 @@ bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile)
 
 void tirer(Jeu& jeu)
 {
+    if (jeu.dansMenu || victoire(jeu) || defaite(jeu)) return;
     if (jeu.cooldownTir > 0.0f) return;
 
     constexpr float w = 24.0f;
@@ -46,6 +52,15 @@ void tirer(Jeu& jeu)
 
 void avancer(Jeu& jeu, float dx, float dy, float secondes)
 {
+    if (jeu.dansMenu) {
+        jeu.tempsMenu += secondes;
+        return;
+    }
+    if (victoire(jeu) || defaite(jeu)) {
+        jeu.propulseurActif = false;
+        jeu.projectiles.clear();
+        return;
+    }
     if (!jeu.niveau.erreur.empty()) return;
 
     constexpr float vitesse = 240.0f;
