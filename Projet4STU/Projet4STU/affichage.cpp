@@ -157,6 +157,20 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
             return false;
         }
     }
+    for (const Projectile& p : jeu.projectilesEnnemis) {
+        if (imageProjectile) {
+            SDL_SetTextureColorMod(imageProjectile, 255, 90, 90);
+            const SDL_FRect dest{ p.hitbox.x, p.hitbox.y, p.hitbox.w, p.hitbox.h };
+            const bool ok = SDL_RenderTexture(rendu, imageProjectile, nullptr, &dest);
+            SDL_SetTextureColorMod(imageProjectile, 255, 255, 255);
+            if (!ok) {
+                return false;
+            }
+        }
+        else if (!remplir(rendu, p.hitbox, 255, 90, 90)) {
+            return false;
+        }
+    }
     for (const Ennemi& e : jeu.ennemis) {
         const bool enHit = (e.tempsHit > 0.0f && imageEnnemisHit);
         SDL_Texture* textureEnnemi = enHit ? imageEnnemisHit : imageEnnemis;
@@ -209,9 +223,9 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
     if (jeu.tempsTransition > 0.0f) {
         SDL_SetRenderScale(rendu, 3.0f, 3.0f);
         SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
-        SDL_RenderDebugTextFormat(rendu, 96.0f, 86.0f, "NIVEAU %d !", jeu.numeroNiveau);
+        SDL_RenderDebugTextFormat(rendu, 96.0f, 86.0f, "VAGUE %d !", jeu.numeroNiveau);
         SDL_SetRenderDrawColor(rendu, 255, 230, 80, 255);
-        SDL_RenderDebugTextFormat(rendu, 95.0f, 85.0f, "NIVEAU %d !", jeu.numeroNiveau);
+        SDL_RenderDebugTextFormat(rendu, 95.0f, 85.0f, "VAGUE %d !", jeu.numeroNiveau);
         SDL_SetRenderScale(rendu, 1.0f, 1.0f);
     }
 

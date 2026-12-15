@@ -78,6 +78,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
     if (victoire(jeu) || defaite(jeu)) {
         jeu.propulseurActif = false;
         jeu.projectiles.clear();
+        jeu.projectilesEnnemis.clear();
         return;
     }
     if (!jeu.niveau.erreur.empty()) return;
@@ -150,6 +151,35 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         p.hitbox.x += p.vitesseX * secondes;
     }
 
+    ennemishooter(jeu, secondes);
+
+    for (Projectile& p : jeu.projectilesEnnemis) {
+        p.hitbox.x += p.vitesseX * secondes;
+        p.hitbox.y += p.vitesseY * secondes;
+    }
+
+    jeu.projectilesEnnemis.erase(
+        std::remove_if(jeu.projectilesEnnemis.begin(), jeu.projectilesEnnemis.end(),
+            [&jeu](const Projectile& p) {
+                if (p.hitbox.x + p.hitbox.w < 0.0f
+                    || p.hitbox.y + p.hitbox.h < 0.0f
+                    || p.hitbox.y > hauteurFenetre) {
+                    return true;
+                }
+                if (seRecouvrent(jeu.joueur, p.hitbox)) {
+                    if (jeu.tempsInvincible <= 0.0f) {
+                        if (jeu.vies > 0) {
+                            jeu.vies -= p.damage;
+                        }
+                        jeu.tempsInvincible = 1.0f;
+                    }
+                    return true;
+                }
+                return false;
+            }),
+        jeu.projectilesEnnemis.end()
+    );
+
     jeu.projectiles.erase(
         std::remove_if(jeu.projectiles.begin(), jeu.projectiles.end(),
             [&jeu](const Projectile& p) {
@@ -176,3 +206,31 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
     );
 }
 
+void ennemishooter(Jeu& jeu, float secondes)
+{
+    if (jeu.dansMenu || victoire(jeu) || defaite(jeu)) return;
+    if (!jeu.niveau.erreur.empty()) return;
+
+    constexpr float w = 24.0f;
+    constexpr float h = 16.0f;
+
+    for (Ennemi& ennemi : jeu.ennemis) {
+        ennemi.cooldownTir = std::max(0.0f, ennemi.cooldownTir - secondes);
+
+        if (ennemi.hp > 0 && ennemi.hitbox.x < largeurFenetre && ennemi.cooldownTir <= 0.0f) {
+            const float x = ennemi.hitbox.x - w;
+            const float y = ennemi.hitbox.y + (ennemi.hitbox.h - h) * 0.5f;
+
+            if (ennemi.type == TypeEnnemi::Tank) {
+                for (float vy : { -150.0f, 0.0f, 150.0f }) {
+                    jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, 1, vy });
+                }
+                ennemi.cooldownTir = 2.0f;
+            }
+            else {
+                jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, 1 });
+                ennemi.cooldownTir = (ennemi.type == TypeEnnemi::Rapide) ? 1.0f : 1.5f;
+            }
+        }
+    }
+}

@@ -26,12 +26,14 @@ struct Ennemi {
     float vitesseX = 150.0f;
     int points = 100;
     float movement = 0.0f;
+    float cooldownTir = 1.0f;
 };
 
 struct Projectile {
     Rectangle hitbox;
     float vitesseX = 600.0f;
     int damage = 1;
+    float vitesseY = 0.0f;
 };
 
 struct Jeu {
@@ -41,6 +43,7 @@ struct Jeu {
     bool propulseurActif = false;
     float tempsFlamme = 0.0f;
     std::vector<Projectile> projectiles;
+    std::vector<Projectile> projectilesEnnemis;
     float cooldownTir = 0.0f;
     std::vector<Ennemi> ennemis;
     std::size_t prochaine = 0;
@@ -62,4 +65,5 @@ bool niveauTermine(const Jeu& jeu);
 bool victoire(const Jeu& jeu);
 bool defaite(const Jeu& jeu);
 void tirer(Jeu& jeu);
+void ennemishooter(Jeu& jeu, float secondes);
 bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile);
