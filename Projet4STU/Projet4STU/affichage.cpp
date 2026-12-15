@@ -206,6 +206,15 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
 
     SDL_SetRenderScale(rendu, 1.0f, 1.0f);
 
+    if (jeu.tempsTransition > 0.0f) {
+        SDL_SetRenderScale(rendu, 3.0f, 3.0f);
+        SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+        SDL_RenderDebugTextFormat(rendu, 96.0f, 86.0f, "NIVEAU %d !", jeu.numeroNiveau);
+        SDL_SetRenderDrawColor(rendu, 255, 230, 80, 255);
+        SDL_RenderDebugTextFormat(rendu, 95.0f, 85.0f, "NIVEAU %d !", jeu.numeroNiveau);
+        SDL_SetRenderScale(rendu, 1.0f, 1.0f);
+    }
+
     if (!jeu.niveau.erreur.empty()) {
         remplir(rendu, { 40.0f, 240.0f, 720.0f, 90.0f }, 45, 15, 20);
         SDL_SetRenderDrawColor(rendu, 255, 120, 120, 255);

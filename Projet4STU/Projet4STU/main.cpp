@@ -9,17 +9,32 @@
 #include <string>
 #include <iostream>
 
-void chargerNiveauCourant(Jeu& jeu, Background& background)
+void chargerNiveauCourant(Jeu& jeu, Background& background, int numero = 1, bool nouvellePartie = true)
 {
+    const int scoreSauvegarde = jeu.score;
+    const int viesSauvegarde = jeu.vies;
+    const Rectangle joueurSauvegarde = jeu.joueur;
+
     jeu = Jeu{};
-    std::ifstream test("level/Level1.txt");
+    jeu.numeroNiveau = numero;
+
+    if (!nouvellePartie) {
+        jeu.score = scoreSauvegarde;
+        jeu.vies = viesSauvegarde;
+        jeu.joueur = joueurSauvegarde;
+        jeu.dansMenu = false;
+        jeu.tempsTransition = 2.0f;
+    }
+
+    const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
+    std::ifstream test(nom);
     if (test) {
         test.close();
-        chargerNiveau("level/Level1.txt", jeu.niveau);
+        chargerNiveau(nom, jeu.niveau);
     }
     else {
         const char* base = SDL_GetBasePath();
-        const std::string chemin = std::string(base ? base : "") + "level/Level1.txt";
+        const std::string chemin = std::string(base ? base : "") + nom;
         chargerNiveau(chemin, jeu.niveau);
     }
     background.vitesse = jeu.niveau.vitesseDefilement;
@@ -220,6 +235,9 @@ int main(int, char**)
         }
 
         avancer(jeu, dx, dy, dt);
+        if (jeu.numeroNiveau == 1 && niveauTermine(jeu)) {
+            chargerNiveauCourant(jeu, background, 2, false);
+        }
         if (!victoire(jeu) && !defaite(jeu)) {
             avancerBackground(background, dt);
         }

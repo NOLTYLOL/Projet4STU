@@ -24,13 +24,18 @@ void recommencer(Jeu& jeu)
     jeu.niveau = sauvegarde;
 }
 
-bool victoire(const Jeu& jeu)
+bool niveauTermine(const Jeu& jeu)
 {
     return jeu.niveau.erreur.empty()
         && jeu.vies > 0
         && jeu.distance >= jeu.niveau.fin
         && jeu.prochaine >= jeu.niveau.apparitions.size()
         && jeu.ennemis.empty();
+}
+
+bool victoire(const Jeu& jeu)
+{
+    return jeu.numeroNiveau >= 2 && niveauTermine(jeu);
 }
 
 bool defaite(const Jeu& jeu)
@@ -113,6 +118,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
     }
     jeu.cooldownTir = std::max(0.0f, jeu.cooldownTir - secondes);
     jeu.tempsInvincible = std::max(0.0f, jeu.tempsInvincible - secondes);
+    jeu.tempsTransition = std::max(0.0f, jeu.tempsTransition - secondes);
 
     jeu.distance += jeu.niveau.vitesseDefilement * secondes;
 
