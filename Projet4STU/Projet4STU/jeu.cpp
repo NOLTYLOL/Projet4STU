@@ -8,7 +8,7 @@ namespace {
     {
         switch (type) {
         case 1:
-            return Ennemi{ { x, y, 48.0f, 48.0f }, 2, 0.0f, TypeEnnemi::Rapide, 260.0f, 150 };
+            return Ennemi{ { x, y, 48.0f, 48.0f }, 2, 0.0f, TypeEnnemi::Rapide, 260.0f, 75 };
         case 2:
             return Ennemi{ { x, y, 80.0f, 80.0f }, 12, 0.0f, TypeEnnemi::Tank, 90.0f, 300 };
         default:
@@ -126,10 +126,10 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
 
     for (Ennemi& ennemi : jeu.ennemis) {
         ennemi.tempsHit = std::max(0.0f, ennemi.tempsHit - secondes);
-        ennemi.age += secondes;
+        ennemi.movement += secondes;
         ennemi.hitbox.x -= ennemi.vitesseX * secondes;
         if (ennemi.type == TypeEnnemi::Rapide) {
-            ennemi.hitbox.y += std::sin(ennemi.age * 5.0f) * 120.0f * secondes;
+            ennemi.hitbox.y += std::sin(ennemi.movement * 5.0f) * 120.0f * secondes;
             ennemi.hitbox.y = std::clamp(ennemi.hitbox.y, 0.0f, hauteurFenetre - ennemi.hitbox.h);
         }
         if (jeu.tempsInvincible <= 0.0f && ennemi.hp > 0 && seRecouvrent(ennemi.hitbox, jeu.joueur)) {

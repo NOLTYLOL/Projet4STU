@@ -25,7 +25,7 @@ struct Ennemi {
     TypeEnnemi type = TypeEnnemi::Basique;
     float vitesseX = 150.0f;
     int points = 100;
-    float age = 0.0f;
+    float movement = 0.0f;
 };
 
 struct Projectile {
