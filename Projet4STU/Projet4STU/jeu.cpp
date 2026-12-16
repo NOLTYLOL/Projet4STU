@@ -246,9 +246,9 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
                 }
                 else {
                     const float centreY = boss.hitbox.y + boss.hitbox.h * 0.5f - 8.0f;
-                    jeu.projectiles.push_back(Projectile{ { tirX, centreY, 24.0f, 16.0f }, -330.0f, -110.0f, 1, true });
+                    jeu.projectiles.push_back(Projectile{ { tirX, centreY, 24.0f, 16.0f }, -330.0f, -170.0f, 1, true });
                     jeu.projectiles.push_back(Projectile{ { tirX, centreY, 24.0f, 16.0f }, -330.0f, 0.0f, 1, true });
-                    jeu.projectiles.push_back(Projectile{ { tirX, centreY, 24.0f, 16.0f }, -330.0f, 110.0f, 1, true });
+                    jeu.projectiles.push_back(Projectile{ { tirX, centreY, 24.0f, 16.0f }, -330.0f, 170.0f, 1, true });
                     boss.cooldownTir = 0.1f;
                 }
             }

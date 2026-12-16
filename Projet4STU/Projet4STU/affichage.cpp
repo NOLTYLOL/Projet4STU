@@ -48,14 +48,14 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
         if (jeu.dansOptions) {
             SDL_SetRenderDrawColor(rendu, 220, 25, 25, 255);
             SDL_SetRenderScale(rendu, 2.0f, 2.0f);
-            SDL_RenderDebugTextFormat(rendu, 122.0f, 104.0f, "Options");
+            SDL_RenderDebugTextFormat(rendu, 122.0f, 104.0f, "Controles");
             SDL_SetRenderScale(rendu, 1.0f, 1.0f);
 
             SDL_SetRenderDrawColor(rendu, 20, 20, 20, 255);
-            SDL_RenderDebugTextFormat(rendu, 245.0f, 245.0f, "WASD / ZQSD : Deplacer le vaisseau");
+            SDL_RenderDebugTextFormat(rendu, 245.0f, 245.0f, "ZQSD : Deplacer le vaisseau");
             SDL_RenderDebugTextFormat(rendu, 245.0f, 268.0f, "ESPACE      : Tirer");
             SDL_RenderDebugTextFormat(rendu, 245.0f, 291.0f, "R           : Recharger le niveau");
-            SDL_RenderDebugTextFormat(rendu, 245.0f, 314.0f, "ECHAP       : Retour au menu");
+            SDL_RenderDebugTextFormat(rendu, 245.0f, 314.0f, "ECHAP       : Retour au menu/pause");
 
             if (curseurVisible) {
                 dessinerFlecheMenu(rendu, 276.0f, 347.0f);
@@ -73,7 +73,7 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
             SDL_SetRenderDrawColor(rendu, 220, 25, 25, 255);
             SDL_SetRenderScale(rendu, 2.0f, 2.0f);
             SDL_RenderDebugTextFormat(rendu, 170.0f, 116.0f, "Demarrer");
-            SDL_RenderDebugTextFormat(rendu, 170.0f, 136.0f, "Options");
+            SDL_RenderDebugTextFormat(rendu, 170.0f, 136.0f, "Controles");
             SDL_RenderDebugTextFormat(rendu, 170.0f, 156.0f, "Quitter");
             SDL_SetRenderScale(rendu, 1.0f, 1.0f);
         }
