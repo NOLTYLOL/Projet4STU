@@ -83,7 +83,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
     }
     if (!jeu.niveau.erreur.empty()) return;
 
-    constexpr float vitesse = 240.0f;
+    constexpr float vitesse = 310.0f;
     Rectangle& joueur = jeu.joueur;
     const float longueur = std::sqrt(dx * dx + dy * dy);
     if (longueur > 0.0f) {
@@ -162,6 +162,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         std::remove_if(jeu.projectilesEnnemis.begin(), jeu.projectilesEnnemis.end(),
             [&jeu](const Projectile& p) {
                 if (p.hitbox.x + p.hitbox.w < 0.0f
+                    || p.hitbox.x > largeurFenetre
                     || p.hitbox.y + p.hitbox.h < 0.0f
                     || p.hitbox.y > hauteurFenetre) {
                     return true;
@@ -225,6 +226,17 @@ void ennemishooter(Jeu& jeu, float secondes)
                 for (float vy : { -150.0f, 0.0f, 150.0f }) {
                     jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, 1, vy });
                 }
+                ennemi.cooldownTir = 2.0f;
+            }
+            else if (ennemi.type == TypeEnnemi::Basique) {
+                const float dx = (jeu.joueur.x + jeu.joueur.w * 0.5f) - (x + w * 0.5f);
+                const float dy = (jeu.joueur.y + jeu.joueur.h * 0.5f) - (y + h * 0.5f);
+                const float dist = std::sqrt(dx * dx + dy * dy);
+                constexpr float vitesse = 400.0f;
+                const float vx = (dist > 0.0f) ? (dx / dist) * vitesse : -vitesse;
+                const float vy = (dist > 0.0f) ? (dy / dist) * vitesse : 0.0f;
+
+                jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, vx, 1, vy });
                 ennemi.cooldownTir = 2.0f;
             }
             else {
