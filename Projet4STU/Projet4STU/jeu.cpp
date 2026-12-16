@@ -57,7 +57,7 @@ bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile)
 
 void tirer(Jeu& jeu)
 {
-    if (jeu.dansMenu || victoire(jeu) || defaite(jeu)) return;
+    if (jeu.dansMenu || jeu.enPause || victoire(jeu) || defaite(jeu)) return;
     if (jeu.cooldownTir > 0.0f) return;
 
     constexpr float w = 24.0f;
@@ -72,6 +72,10 @@ void tirer(Jeu& jeu)
 void avancer(Jeu& jeu, float dx, float dy, float secondes)
 {
     if (jeu.dansMenu) {
+        jeu.tempsMenu += secondes;
+        return;
+    }
+    if (jeu.enPause) {
         jeu.tempsMenu += secondes;
         return;
     }
@@ -209,7 +213,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
 
 void ennemishooter(Jeu& jeu, float secondes)
 {
-    if (jeu.dansMenu || victoire(jeu) || defaite(jeu)) return;
+    if (jeu.dansMenu || jeu.enPause || victoire(jeu) || defaite(jeu)) return;
     if (!jeu.niveau.erreur.empty()) return;
 
     constexpr float w = 24.0f;

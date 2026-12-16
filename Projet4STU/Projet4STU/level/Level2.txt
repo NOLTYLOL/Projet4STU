@@ -1,5 +1,5 @@
-TITRE 2-Parinvaders
-VITESSE 260
+TITRE 2-Boss Battle
+VITESSE 200
 FIN 3400
 
 # ENNEMI type(0=Basique, 1=Rapide, 2=Tank) distance hauteur_0_a_7

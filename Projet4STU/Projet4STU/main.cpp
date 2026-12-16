@@ -208,11 +208,47 @@ int main(int, char**)
                         }
                     }
                 }
+                else if (jeu.enPause) {
+                    if (touche == SDL_SCANCODE_ESCAPE) {
+                        jeu.enPause = false;
+                    }
+                    else if (touche == SDL_SCANCODE_W || touche == SDL_SCANCODE_UP) {
+                        jeu.choixPause = (jeu.choixPause + 2) % 3;
+                        jeu.tempsMenu = 0.0f;
+                    }
+                    else if (touche == SDL_SCANCODE_S || touche == SDL_SCANCODE_DOWN) {
+                        jeu.choixPause = (jeu.choixPause + 1) % 3;
+                        jeu.tempsMenu = 0.0f;
+                    }
+                    else if (touche == SDL_SCANCODE_RETURN || touche == SDL_SCANCODE_SPACE) {
+                        if (jeu.choixPause == 0) {
+                            jeu.enPause = false;
+                        }
+                        else if (jeu.choixPause == 1) {
+                            chargerNiveauCourant(jeu, background);
+                            jeu.dansMenu = false;
+                        }
+                        else if (jeu.choixPause == 2) {
+                            jeu.enPause = false;
+                            jeu.dansMenu = true;
+                            jeu.choixMenu = 0;
+                            jeu.tempsMenu = 0.0f;
+                        }
+                    }
+                }
                 else {
                     if (touche == SDL_SCANCODE_ESCAPE) {
-                        jeu.dansMenu = true;
-                        jeu.dansOptions = false;
-                        jeu.tempsMenu = 0.0f;
+                        if (victoire(jeu) || defaite(jeu)) {
+                            jeu.dansMenu = true;
+                            jeu.dansOptions = false;
+                            jeu.choixMenu = 0;
+                            jeu.tempsMenu = 0.0f;
+                        }
+                        else {
+                            jeu.enPause = true;
+                            jeu.choixPause = 0;
+                            jeu.tempsMenu = 0.0f;
+                        }
                     }
                     else if (touche == SDL_SCANCODE_R) {
                         chargerNiveauCourant(jeu, background);
@@ -230,7 +266,7 @@ int main(int, char**)
         const bool* touches = SDL_GetKeyboardState(nullptr);
         const float dx = static_cast<float>(touches[SDL_SCANCODE_D]) - static_cast<float>(touches[SDL_SCANCODE_A]);
         const float dy = static_cast<float>(touches[SDL_SCANCODE_S]) - static_cast<float>(touches[SDL_SCANCODE_W]);
-        if (touches[SDL_SCANCODE_SPACE]) {
+        if (!jeu.dansMenu && !jeu.enPause && touches[SDL_SCANCODE_SPACE]) {
             tirer(jeu);
         }
 
@@ -238,7 +274,7 @@ int main(int, char**)
         if (jeu.numeroNiveau == 1 && niveauTermine(jeu)) {
             chargerNiveauCourant(jeu, background, 2, false);
         }
-        if (!victoire(jeu) && !defaite(jeu)) {
+        if (!jeu.dansMenu && !jeu.enPause && !victoire(jeu) && !defaite(jeu)) {
             avancerBackground(background, dt);
         }
 

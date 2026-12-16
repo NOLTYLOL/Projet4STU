@@ -53,7 +53,9 @@ struct Jeu {
     float distance = 0.0f;
     bool dansMenu = true;
     bool dansOptions = false;
+    bool enPause = false;
     int choixMenu = 0;
+    int choixPause = 0;
     float tempsMenu = 0.0f;
     float tempsTransition = 0.0f;
     Niveau niveau;

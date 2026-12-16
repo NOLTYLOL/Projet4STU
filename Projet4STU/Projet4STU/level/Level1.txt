@@ -1,6 +1,6 @@
 TITRE 1-Parinvaders
 VITESSE 200
-FIN 3000
+FIN 3400
 
 # ENNEMI type(0=Basique, 1=Rapide, 2=Tank) distance hauteur_0_a_7
 ENNEMI 0 1000 1
