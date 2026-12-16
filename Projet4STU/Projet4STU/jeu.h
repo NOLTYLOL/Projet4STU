@@ -31,11 +31,25 @@ struct Ennemi {
 struct Projectile {
     Rectangle hitbox;
     float vitesseX = 600.0f;
+    float vitesseY = 0.0f;
     int damage = 1;
+    bool ennemi = false;
+};
+
+struct Boss {
+    Rectangle hitbox{ 860.0f, 140.0f, 300.0f, 320.0f };
+    int hp = 60;
+    int hpMax = 60;
+    float tempsHit = 0.0f;
+    float directionY = 1.0f;
+    float cooldownTir = 1.6f;
+    bool actif = false;
+    bool vaincu = false;
 };
 
 struct Jeu {
     int numeroNiveau = 1;
+    bool aNiveauSuivant = false;
     Rectangle joueur{ 368, 168, 65, 30 };
     float inclinaisonJoueur = 3.0f;
     bool propulseurActif = false;
@@ -53,6 +67,8 @@ struct Jeu {
     int choixMenu = 0;
     float tempsMenu = 0.0f;
     float tempsTransition = 0.0f;
+    bool departTour = false;
+    Boss boss;
     Niveau niveau;
 };
 

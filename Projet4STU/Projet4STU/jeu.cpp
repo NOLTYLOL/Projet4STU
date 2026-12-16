@@ -26,16 +26,18 @@ void recommencer(Jeu& jeu)
 
 bool niveauTermine(const Jeu& jeu)
 {
-    return jeu.niveau.erreur.empty()
-        && jeu.vies > 0
-        && jeu.distance >= jeu.niveau.fin
+    if (!jeu.niveau.erreur.empty() || jeu.vies <= 0) return false;
+    if (!jeu.aNiveauSuivant) {
+        return jeu.boss.vaincu;
+    }
+    return jeu.distance >= jeu.niveau.fin
         && jeu.prochaine >= jeu.niveau.apparitions.size()
         && jeu.ennemis.empty();
 }
 
 bool victoire(const Jeu& jeu)
 {
-    return jeu.numeroNiveau >= 2 && niveauTermine(jeu);
+    return !jeu.aNiveauSuivant && niveauTermine(jeu);
 }
 
 bool defaite(const Jeu& jeu)
@@ -148,12 +150,83 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
 
     for (Projectile& p : jeu.projectiles) {
         p.hitbox.x += p.vitesseX * secondes;
+        p.hitbox.y += p.vitesseY * secondes;
+    }
+
+    if (!jeu.aNiveauSuivant && !jeu.departTour && !jeu.boss.vaincu
+        && jeu.distance >= jeu.niveau.fin
+        && jeu.prochaine >= jeu.niveau.apparitions.size()
+        && jeu.ennemis.empty()) {
+        jeu.departTour = true;
+    }
+
+    if (jeu.boss.actif) {
+        Boss& boss = jeu.boss;
+        boss.tempsHit = std::max(0.0f, boss.tempsHit - secondes);
+
+        if (boss.hitbox.x > 465.0f) {
+            boss.hitbox.x = std::max(465.0f, boss.hitbox.x - 180.0f * secondes);
+        }
+        else {
+            const bool phase2 = (boss.hp <= boss.hpMax / 2);
+            const float vitesseBossY = phase2 ? 130.0f : 75.0f;
+            boss.hitbox.y += boss.directionY * vitesseBossY * secondes;
+
+            if (boss.hitbox.y <= 60.0f) {
+                boss.hitbox.y = 60.0f;
+                boss.directionY = 1.0f;
+            }
+            else if (boss.hitbox.y >= hauteurFenetre - boss.hitbox.h - 20.0f) {
+                boss.hitbox.y = hauteurFenetre - boss.hitbox.h - 20.0f;
+                boss.directionY = -1.0f;
+            }
+
+            boss.cooldownTir -= secondes;
+            if (boss.cooldownTir <= 0.0f) {
+                const float tirX = boss.hitbox.x - 16.0f;
+                if (!phase2) {
+                    jeu.projectiles.push_back(Projectile{ { tirX, boss.hitbox.y + 45.0f, 24.0f, 16.0f }, -290.0f, 0.0f, 1, true });
+                    jeu.projectiles.push_back(Projectile{ { tirX, boss.hitbox.y + 152.0f, 24.0f, 16.0f }, -290.0f, 0.0f, 1, true });
+                    jeu.projectiles.push_back(Projectile{ { tirX, boss.hitbox.y + 260.0f, 24.0f, 16.0f }, -290.0f, 0.0f, 1, true });
+                    boss.cooldownTir = 1.6f;
+                }
+                else {
+                    const float centreY = boss.hitbox.y + boss.hitbox.h * 0.5f - 8.0f;
+                    jeu.projectiles.push_back(Projectile{ { tirX, centreY, 24.0f, 16.0f }, -330.0f, -110.0f, 1, true });
+                    jeu.projectiles.push_back(Projectile{ { tirX, centreY, 24.0f, 16.0f }, -330.0f, 0.0f, 1, true });
+                    jeu.projectiles.push_back(Projectile{ { tirX, centreY, 24.0f, 16.0f }, -330.0f, 110.0f, 1, true });
+                    boss.cooldownTir = 0.1f;
+                }
+            }
+        }
+
+        if (jeu.tempsInvincible <= 0.0f && boss.hp > 0 && seRecouvrent(boss.hitbox, jeu.joueur)) {
+            if (jeu.vies > 0) {
+                jeu.vies -= 1;
+            }
+            jeu.tempsInvincible = 1.0f;
+        }
     }
 
     jeu.projectiles.erase(
         std::remove_if(jeu.projectiles.begin(), jeu.projectiles.end(),
             [&jeu](const Projectile& p) {
-                if (p.hitbox.x > largeurFenetre) return true;
+                if (p.hitbox.x > largeurFenetre || p.hitbox.x + p.hitbox.w < 0.0f
+                    || p.hitbox.y > hauteurFenetre || p.hitbox.y + p.hitbox.h < 0.0f) {
+                    return true;
+                }
+                if (p.ennemi) {
+                    if (seRecouvrent(jeu.joueur, p.hitbox)) {
+                        if (jeu.tempsInvincible <= 0.0f) {
+                            if (jeu.vies > 0) {
+                                jeu.vies -= 1;
+                            }
+                            jeu.tempsInvincible = 1.0f;
+                        }
+                        return true;
+                    }
+                    return false;
+                }
                 for (Ennemi& ennemi : jeu.ennemis) {
                     if (ennemi.hp > 0 && seRecouvrent(ennemi.hitbox, p.hitbox)) {
                         ennemi.hp -= p.damage;
@@ -163,6 +236,17 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
                         }
                         return true;
                     }
+                }
+                if (jeu.boss.actif && jeu.boss.hp > 0 && seRecouvrent(jeu.boss.hitbox, p.hitbox)) {
+                    jeu.boss.hp -= p.damage;
+                    jeu.boss.tempsHit = 0.05f;
+                    if (jeu.boss.hp <= 0) {
+                        jeu.boss.hp = 0;
+                        jeu.boss.actif = false;
+                        jeu.boss.vaincu = true;
+                        jeu.score += 1000;
+                    }
+                    return true;
                 }
                 return false;
             }),

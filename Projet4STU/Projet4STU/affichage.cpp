@@ -29,7 +29,7 @@ namespace {
 bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
     SDL_Texture* imageJoueur, SDL_Texture* imageEnnemis, SDL_Texture* imageFlamme,
     SDL_Texture* imageProjectile, SDL_Texture* imageEnnemisHit,
-    SDL_Texture* imageVictoire, SDL_Texture* imageDefaite)
+    SDL_Texture* imageVictoire, SDL_Texture* imageDefaite, SDL_Texture* imageBoss)
 {
     if (!SDL_SetRenderDrawColor(rendu, 20, 30, 48, 255) ||
         !SDL_RenderClear(rendu)) {
@@ -148,12 +148,19 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
 
     for (const Projectile& p : jeu.projectiles) {
         if (imageProjectile) {
+            if (p.ennemi) {
+                SDL_SetTextureColorMod(imageProjectile, 255, 70, 70);
+            }
             const SDL_FRect dest{ p.hitbox.x, p.hitbox.y, p.hitbox.w, p.hitbox.h };
-            if (!SDL_RenderTexture(rendu, imageProjectile, nullptr, &dest)) {
+            const bool ok = SDL_RenderTexture(rendu, imageProjectile, nullptr, &dest);
+            if (p.ennemi) {
+                SDL_SetTextureColorMod(imageProjectile, 255, 255, 255);
+            }
+            if (!ok) {
                 return false;
             }
         }
-        else if (!remplir(rendu, p.hitbox, 255, 255, 100)) {
+        else if (!remplir(rendu, p.hitbox, p.ennemi ? 255 : 255, p.ennemi ? 70 : 255, p.ennemi ? 70 : 100)) {
             return false;
         }
     }
@@ -185,6 +192,40 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
         }
     }
 
+    if (jeu.boss.actif) {
+        const Boss& boss = jeu.boss;
+        Uint8 r = 255, g = 255, b = 255;
+        if (boss.tempsHit > 0.0f) {
+            r = 255; g = 80; b = 80;
+        }
+        else if (boss.hitbox.x <= 465.0f && boss.cooldownTir < 0.4f) {
+            r = 255; g = 230; b = 80;
+        }
+        else if (boss.hp <= boss.hpMax / 2) {
+            r = 255; g = 145; b = 145;
+        }
+
+        if (imageBoss) {
+            float texW = boss.hitbox.w;
+            float texH = boss.hitbox.h;
+            SDL_GetTextureSize(imageBoss, &texW, &texH);
+            const float destH = boss.hitbox.h;
+            const float destW = (texH > 0.0f) ? (destH * (texW / texH)) : boss.hitbox.w;
+            const float destX = boss.hitbox.x + (boss.hitbox.w - destW) * 0.5f;
+
+            SDL_SetTextureColorMod(imageBoss, r, g, b);
+            const SDL_FRect destBoss{ destX, boss.hitbox.y, destW, destH };
+            const bool ok = SDL_RenderTexture(rendu, imageBoss, nullptr, &destBoss);
+            SDL_SetTextureColorMod(imageBoss, 255, 255, 255);
+            if (!ok) {
+                return false;
+            }
+        }
+        else if (!remplir(rendu, boss.hitbox, r, g, b)) {
+            return false;
+        }
+    }
+
     int progression = 0;
     if (jeu.niveau.fin > 0.0f) {
         progression = std::clamp(static_cast<int>((jeu.distance / jeu.niveau.fin) * 100.0f), 0, 100);
@@ -205,6 +246,15 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
     SDL_RenderDebugTextFormat(rendu, 10.0f, 22.0f, "Niveau : %s", jeu.niveau.titre.c_str());
 
     SDL_SetRenderScale(rendu, 1.0f, 1.0f);
+
+    if (jeu.boss.actif && jeu.boss.hpMax > 0) {
+        const float ratioBoss = std::clamp(static_cast<float>(jeu.boss.hp) / static_cast<float>(jeu.boss.hpMax), 0.0f, 1.0f);
+        remplir(rendu, { 397.0f, 44.0f, 244.0f, 16.0f }, 0, 0, 0);
+        remplir(rendu, { 400.0f, 46.0f, 240.0f, 12.0f }, 60, 25, 25);
+        remplir(rendu, { 400.0f, 46.0f, 240.0f * ratioBoss, 12.0f }, 255, 0, 50);
+        SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+        SDL_RenderDebugTextFormat(rendu, 258.0f, 48.0f, "BOSS");
+    }
 
     if (jeu.tempsTransition > 0.0f) {
         SDL_SetRenderScale(rendu, 3.0f, 3.0f);

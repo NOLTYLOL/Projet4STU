@@ -9,6 +9,24 @@
 #include <string>
 #include <iostream>
 
+std::string trouverCheminNiveau(int numero)
+{
+    const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
+    std::ifstream testLocal(nom);
+    if (testLocal) {
+        return nom;
+    }
+    const char* base = SDL_GetBasePath();
+    if (base) {
+        const std::string cheminBase = std::string(base) + nom;
+        std::ifstream testBase(cheminBase);
+        if (testBase) {
+            return cheminBase;
+        }
+    }
+    return "";
+}
+
 void chargerNiveauCourant(Jeu& jeu, Background& background, int numero = 1, bool nouvellePartie = true)
 {
     const int scoreSauvegarde = jeu.score;
@@ -26,18 +44,15 @@ void chargerNiveauCourant(Jeu& jeu, Background& background, int numero = 1, bool
         jeu.tempsTransition = 2.0f;
     }
 
-    const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
-    std::ifstream test(nom);
-    if (test) {
-        test.close();
-        chargerNiveau(nom, jeu.niveau);
+    std::string chemin = trouverCheminNiveau(numero);
+    if (chemin.empty()) {
+        chemin = "level/Level" + std::to_string(numero) + ".txt";
     }
-    else {
-        const char* base = SDL_GetBasePath();
-        const std::string chemin = std::string(base ? base : "") + nom;
-        chargerNiveau(chemin, jeu.niveau);
-    }
+    chargerNiveau(chemin, jeu.niveau);
+    jeu.aNiveauSuivant = !trouverCheminNiveau(numero + 1).empty();
     background.vitesse = jeu.niveau.vitesseDefilement;
+    background.departTour = false;
+    background.decalageTourX = 0.0f;
 }
 
 SDL_Texture* chargerImage(SDL_Renderer* rendu, const char* nom)
@@ -161,6 +176,8 @@ int main(int, char**)
         return 1;
     }
 
+    SDL_Texture* imageBoss = chargerImage(rendu, "boss.png");
+
     Jeu jeu;
     chargerNiveauCourant(jeu, background);
     Uint64 precedent = SDL_GetTicksNS();
@@ -215,7 +232,13 @@ int main(int, char**)
                         jeu.tempsMenu = 0.0f;
                     }
                     else if (touche == SDL_SCANCODE_R) {
-                        chargerNiveauCourant(jeu, background);
+                        if (victoire(jeu) || defaite(jeu)) {
+                            chargerNiveauCourant(jeu, background, 1, true);
+                        }
+                        else {
+                            chargerNiveauCourant(jeu, background, jeu.numeroNiveau, false);
+                            jeu.tempsTransition = 0.0f;
+                        }
                         jeu.dansMenu = false;
                     }
                 }
@@ -235,14 +258,21 @@ int main(int, char**)
         }
 
         avancer(jeu, dx, dy, dt);
-        if (jeu.numeroNiveau == 1 && niveauTermine(jeu)) {
-            chargerNiveauCourant(jeu, background, 2, false);
+        if (jeu.departTour) {
+            background.departTour = true;
+        }
+        if (background.departTour && background.decalageTourX >= largeurFenetre * 2.0f
+            && !jeu.boss.actif && !jeu.boss.vaincu) {
+            jeu.boss.actif = true;
+        }
+        if (jeu.aNiveauSuivant && niveauTermine(jeu)) {
+            chargerNiveauCourant(jeu, background, jeu.numeroNiveau + 1, false);
         }
         if (!victoire(jeu) && !defaite(jeu)) {
             avancerBackground(background, dt);
         }
 
-        if (!dessiner(rendu, jeu, background, imageJoueur, imageEnnemis, imageFlamme, imageProjectile, imageEnnemisHit, imageVictoire, imageDefaite)) {
+        if (!dessiner(rendu, jeu, background, imageJoueur, imageEnnemis, imageFlamme, imageProjectile, imageEnnemisHit, imageVictoire, imageDefaite, imageBoss)) {
             SDL_Log("Dessin : %s", SDL_GetError());
             codeSortie = 1;
             break;
@@ -250,6 +280,7 @@ int main(int, char**)
         SDL_Delay(16);
     }
 
+    if (imageBoss) SDL_DestroyTexture(imageBoss);
     if (imageFlamme) SDL_DestroyTexture(imageFlamme);
     SDL_DestroyTexture(imageProjectile);
     SDL_DestroyTexture(imageJoueur);

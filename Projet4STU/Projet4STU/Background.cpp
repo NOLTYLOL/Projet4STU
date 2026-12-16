@@ -1,17 +1,24 @@
-#include "background.h"
+#include "Background.h"
 #include "jeu.h"
 #include <SDL3_image/SDL_image.h>
 #include <cmath>
 #include <string>
 
 namespace {
-    bool dessinerCalque(SDL_Renderer* rendu, const Calque& plan, double cameraX)
+    bool dessinerCalque(SDL_Renderer* rendu, const Calque& plan, const Background& background)
     {
-        double decalage = std::fmod(cameraX * plan.facteur, largeurFenetre);
+        if (plan.estTour && background.decalageTourX >= largeurFenetre * 2.0f) {
+            return true;
+        }
+
+        const double cam = plan.estTour ? background.cameraTourX : background.cameraX;
+        double decalage = std::fmod(cam * plan.facteur, largeurFenetre);
         if (decalage < 0) decalage += largeurFenetre;
 
+        const float glissement = plan.estTour ? background.decalageTourX : 0.0f;
+
         SDL_FRect destination{
-            static_cast<float>(-decalage),
+            static_cast<float>(-decalage) - glissement,
             0.0f,
             static_cast<float>(largeurFenetre),
             static_cast<float>(hauteurFenetre)
@@ -47,12 +54,18 @@ bool chargerBackground(SDL_Renderer* rendu, Background& background)
 void avancerBackground(Background& background, float secondes)
 {
     background.cameraX += background.vitesse * secondes;
+    if (!background.departTour) {
+        background.cameraTourX = background.cameraX;
+    }
+    else if (background.decalageTourX < largeurFenetre * 2.0f) {
+        background.decalageTourX += 650.0f * secondes;
+    }
 }
 
 bool dessinerBackground(SDL_Renderer* rendu, const Background& background)
 {
     for (const auto& plan : background.plans) {
-        if (!dessinerCalque(rendu, plan, background.cameraX)) return false;
+        if (!dessinerCalque(rendu, plan, background)) return false;
     }
     return true;
 }
