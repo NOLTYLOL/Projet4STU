@@ -1,7 +1,6 @@
 #pragma once
 #include "Background.h"
 #include "niveau.h"
-#include "Background.h"
 #include <array>
 #include <vector>
 #include <cstddef>
@@ -47,7 +46,6 @@ struct Boss {
     float directionY = 1.0f;
     float cooldownTir = 1.6f;
     bool actif = false;
-    bool vaincu = false;
     bool vaincu = false;
     float vitesseY = 0.0f;
 };

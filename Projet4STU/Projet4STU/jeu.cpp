@@ -18,6 +18,24 @@ namespace {
             return Ennemi{ { x, y, 64.0f, 64.0f }, 5, 0.0f, TypeEnnemi::Basique, 150.0f, 100 };
         }
     }
+
+    std::string trouverCheminNiveau(int numero)
+    {
+        const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
+        std::ifstream testLocal(nom);
+        if (testLocal) {
+            return nom;
+        }
+        const char* base = SDL_GetBasePath();
+        if (base) {
+            const std::string cheminBase = std::string(base) + nom;
+            std::ifstream testBase(cheminBase);
+            if (testBase) {
+                return cheminBase;
+            }
+        }
+        return "";
+    }
 }
 
 void recommencer(Jeu& jeu)
@@ -44,18 +62,15 @@ void chargerNiveau(Jeu& jeu, Background& background, int numero, bool nouvellePa
         jeu.tempsTransition = 2.0f;
     }
 
-    const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
-    std::ifstream test(nom);
-    if (test) {
-        test.close();
-        chargerNiveau(nom, jeu.niveau);
+    std::string chemin = trouverCheminNiveau(numero);
+    if (chemin.empty()) {
+        chemin = "level/Level" + std::to_string(numero) + ".txt";
     }
-    else {
-        const char* base = SDL_GetBasePath();
-        const std::string chemin = std::string(base ? base : "") + nom;
-        chargerNiveau(chemin, jeu.niveau);
-    }
+    chargerNiveau(chemin, jeu.niveau);
+    jeu.aNiveauSuivant = !trouverCheminNiveau(numero + 1).empty();
     background.vitesse = jeu.niveau.vitesseDefilement;
+    background.departTour = false;
+    background.decalageTourX = 0.0f;
 }
 
 bool niveauTermine(const Jeu& jeu)
@@ -102,7 +117,7 @@ void tirer(Jeu& jeu)
     const float y = jeu.joueur.y + (jeu.joueur.h - h) * 0.5f;
 
     jeu.projectiles.push_back(Projectile{ { x, y, w, h }, 600.0f });
-    jeu.cooldownTir = 0.1f;
+    jeu.cooldownTir = 0.05f;
 }
 
 void avancer(Jeu& jeu, float dx, float dy, float secondes)
@@ -346,7 +361,7 @@ void ennemishooter(Jeu& jeu, float secondes)
 
             if (ennemi.type == TypeEnnemi::Tank) {
                 for (float vy : { -150.0f, 0.0f, 150.0f }) {
-                    jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, 1, vy });
+                    jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, vy, 1, true });
                 }
                 ennemi.cooldownTir = 2.0f;
             }
@@ -358,11 +373,11 @@ void ennemishooter(Jeu& jeu, float secondes)
                 const float vx = (dist > 0.0f) ? (dx / dist) * vitesse : -vitesse;
                 const float vy = (dist > 0.0f) ? (dy / dist) * vitesse : 0.0f;
 
-                jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, vx, 1, vy });
+                jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, vx, vy, 1, true });
                 ennemi.cooldownTir = 2.0f;
             }
             else {
-                jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, 1 });
+                jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, 0.0f, 1, true });
                 ennemi.cooldownTir = (ennemi.type == TypeEnnemi::Rapide) ? 1.0f : 1.5f;
             }
         }

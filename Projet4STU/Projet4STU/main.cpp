@@ -8,52 +8,6 @@
 #include <string>
 #include <iostream>
 
-std::string trouverCheminNiveau(int numero)
-{
-    const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
-    std::ifstream testLocal(nom);
-    if (testLocal) {
-        return nom;
-    }
-    const char* base = SDL_GetBasePath();
-    if (base) {
-        const std::string cheminBase = std::string(base) + nom;
-        std::ifstream testBase(cheminBase);
-        if (testBase) {
-            return cheminBase;
-        }
-    }
-    return "";
-}
-
-void chargerNiveauCourant(Jeu& jeu, Background& background, int numero = 1, bool nouvellePartie = true)
-{
-    const int scoreSauvegarde = jeu.score;
-    const int viesSauvegarde = jeu.vies;
-    const Rectangle joueurSauvegarde = jeu.joueur;
-
-    jeu = Jeu{};
-    jeu.numeroNiveau = numero;
-
-    if (!nouvellePartie) {
-        jeu.score = scoreSauvegarde;
-        jeu.vies = viesSauvegarde;
-        jeu.joueur = joueurSauvegarde;
-        jeu.dansMenu = false;
-        jeu.tempsTransition = 2.0f;
-    }
-
-    std::string chemin = trouverCheminNiveau(numero);
-    if (chemin.empty()) {
-        chemin = "level/Level" + std::to_string(numero) + ".txt";
-    }
-    chargerNiveau(chemin, jeu.niveau);
-    jeu.aNiveauSuivant = !trouverCheminNiveau(numero + 1).empty();
-    background.vitesse = jeu.niveau.vitesseDefilement;
-    background.departTour = false;
-    background.decalageTourX = 0.0f;
-}
-
 SDL_Texture* chargerImage(SDL_Renderer* rendu, const char* nom)
 {
     const char* base = SDL_GetBasePath();
@@ -268,14 +222,12 @@ int main(int, char**)
                     }
                     else if (touche == SDL_SCANCODE_R) {
                         if (victoire(jeu) || defaite(jeu)) {
-                            chargerNiveauCourant(jeu, background, 1, true);
+                            chargerNiveau(jeu, background, 1, true);
                         }
                         else {
-                            chargerNiveauCourant(jeu, background, jeu.numeroNiveau, false);
+                            chargerNiveau(jeu, background, jeu.numeroNiveau, false);
                             jeu.tempsTransition = 0.0f;
                         }
-
-                        chargerNiveauCourant(jeu, background);
                         jeu.dansMenu = false;
                     }
                 }
@@ -303,7 +255,7 @@ int main(int, char**)
             jeu.boss.actif = true;
         }
         if (jeu.aNiveauSuivant && niveauTermine(jeu)) {
-            chargerNiveauCourant(jeu, background, jeu.numeroNiveau + 1, false);
+            chargerNiveau(jeu, background, jeu.numeroNiveau + 1, false);
         }
         if (!jeu.dansMenu && !jeu.enPause && !victoire(jeu) && !defaite(jeu)) {
             avancerBackground(background, dt);
