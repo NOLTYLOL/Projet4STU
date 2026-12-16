@@ -48,7 +48,7 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
         if (jeu.dansOptions) {
             SDL_SetRenderDrawColor(rendu, 220, 25, 25, 255);
             SDL_SetRenderScale(rendu, 2.0f, 2.0f);
-            SDL_RenderDebugTextFormat(rendu, 122.0f, 104.0f, "options");
+            SDL_RenderDebugTextFormat(rendu, 122.0f, 104.0f, "Options");
             SDL_SetRenderScale(rendu, 1.0f, 1.0f);
 
             SDL_SetRenderDrawColor(rendu, 20, 20, 20, 255);
@@ -62,7 +62,7 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
             }
             SDL_SetRenderDrawColor(rendu, 220, 25, 25, 255);
             SDL_SetRenderScale(rendu, 2.0f, 2.0f);
-            SDL_RenderDebugTextFormat(rendu, 170.0f, 174.0f, "retour");
+            SDL_RenderDebugTextFormat(rendu, 170.0f, 174.0f, "Retour");
             SDL_SetRenderScale(rendu, 1.0f, 1.0f);
         }
         else {
@@ -72,9 +72,9 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
 
             SDL_SetRenderDrawColor(rendu, 220, 25, 25, 255);
             SDL_SetRenderScale(rendu, 2.0f, 2.0f);
-            SDL_RenderDebugTextFormat(rendu, 170.0f, 116.0f, "start");
-            SDL_RenderDebugTextFormat(rendu, 170.0f, 136.0f, "options");
-            SDL_RenderDebugTextFormat(rendu, 170.0f, 156.0f, "quit");
+            SDL_RenderDebugTextFormat(rendu, 170.0f, 116.0f, "Demarrer");
+            SDL_RenderDebugTextFormat(rendu, 170.0f, 136.0f, "Options");
+            SDL_RenderDebugTextFormat(rendu, 170.0f, 156.0f, "Quitter");
             SDL_SetRenderScale(rendu, 1.0f, 1.0f);
         }
 
@@ -161,6 +161,20 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
             }
         }
         else if (!remplir(rendu, p.hitbox, p.ennemi ? 255 : 255, p.ennemi ? 70 : 255, p.ennemi ? 70 : 100)) {
+            return false;
+        }
+    }
+    for (const Projectile& p : jeu.projectilesEnnemis) {
+        if (imageProjectile) {
+            SDL_SetTextureColorMod(imageProjectile, 255, 90, 90);
+            const SDL_FRect dest{ p.hitbox.x, p.hitbox.y, p.hitbox.w, p.hitbox.h };
+            const bool ok = SDL_RenderTexture(rendu, imageProjectile, nullptr, &dest);
+            SDL_SetTextureColorMod(imageProjectile, 255, 255, 255);
+            if (!ok) {
+                return false;
+            }
+        }
+        else if (!remplir(rendu, p.hitbox, 255, 90, 90)) {
             return false;
         }
     }
@@ -259,9 +273,9 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
     if (jeu.tempsTransition > 0.0f) {
         SDL_SetRenderScale(rendu, 3.0f, 3.0f);
         SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
-        SDL_RenderDebugTextFormat(rendu, 96.0f, 86.0f, "NIVEAU %d !", jeu.numeroNiveau);
+        SDL_RenderDebugTextFormat(rendu, 96.0f, 86.0f, "VAGUE %d !", jeu.numeroNiveau);
         SDL_SetRenderDrawColor(rendu, 255, 230, 80, 255);
-        SDL_RenderDebugTextFormat(rendu, 95.0f, 85.0f, "NIVEAU %d !", jeu.numeroNiveau);
+        SDL_RenderDebugTextFormat(rendu, 95.0f, 85.0f, "VAGUE %d !", jeu.numeroNiveau);
         SDL_SetRenderScale(rendu, 1.0f, 1.0f);
     }
 
@@ -308,6 +322,23 @@ bool dessiner(SDL_Renderer* rendu, const Jeu& jeu, const Background& background,
         SDL_SetRenderScale(rendu, 1.0f, 1.0f);
         SDL_SetRenderDrawColor(rendu, 40, 40, 40, 255);
         SDL_RenderDebugTextFormat(rendu, 280.0f, 568.0f, "R : Rejouer   |   ECHAP : Menu");
+    }
+
+    if (jeu.enPause) {
+        remplir(rendu, { 210.0f, 175.0f, 380.0f, 230.0f }, 0, 0, 0);
+        remplir(rendu, { 220.0f, 191.0f, 360.0f, 198.0f }, 255, 255, 255);
+
+        const bool curseurVisible = (static_cast<int>(jeu.tempsMenu * 2.5f) % 2 == 0);
+        if (curseurVisible) {
+            dessinerFlecheMenu(rendu, 276.0f, 231.0f + static_cast<float>(jeu.choixPause) * 40.0f);
+        }
+
+        SDL_SetRenderDrawColor(rendu, 220, 25, 25, 255);
+        SDL_SetRenderScale(rendu, 2.0f, 2.0f);
+        SDL_RenderDebugTextFormat(rendu, 170.0f, 116.0f, "Continuer");
+        SDL_RenderDebugTextFormat(rendu, 170.0f, 136.0f, "Recommencer");
+        SDL_RenderDebugTextFormat(rendu, 170.0f, 156.0f, "Menu");
+        SDL_SetRenderScale(rendu, 1.0f, 1.0f);
     }
 
     return SDL_RenderPresent(rendu);

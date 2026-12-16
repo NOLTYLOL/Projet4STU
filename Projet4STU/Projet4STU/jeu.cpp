@@ -1,7 +1,10 @@
 #include "jeu.h"
+#include <SDL3/SDL_filesystem.h>
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <iostream>
+#include <string>
 
 namespace {
     Ennemi creerEnnemi(int type, float x, float y)
@@ -22,6 +25,37 @@ void recommencer(Jeu& jeu)
     Niveau sauvegarde = jeu.niveau;
     jeu = Jeu{};
     jeu.niveau = sauvegarde;
+}
+
+void chargerNiveau(Jeu& jeu, Background& background, int numero, bool nouvellePartie)
+{
+    const int scoreSauvegarde = jeu.score;
+    const int viesSauvegarde = jeu.vies;
+    const Rectangle joueurSauvegarde = jeu.joueur;
+
+    jeu = Jeu{};
+    jeu.numeroNiveau = numero;
+
+    if (!nouvellePartie) {
+        jeu.score = scoreSauvegarde;
+        jeu.vies = viesSauvegarde;
+        jeu.joueur = joueurSauvegarde;
+        jeu.dansMenu = false;
+        jeu.tempsTransition = 2.0f;
+    }
+
+    const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
+    std::ifstream test(nom);
+    if (test) {
+        test.close();
+        chargerNiveau(nom, jeu.niveau);
+    }
+    else {
+        const char* base = SDL_GetBasePath();
+        const std::string chemin = std::string(base ? base : "") + nom;
+        chargerNiveau(chemin, jeu.niveau);
+    }
+    background.vitesse = jeu.niveau.vitesseDefilement;
 }
 
 bool niveauTermine(const Jeu& jeu)
@@ -59,7 +93,7 @@ bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile)
 
 void tirer(Jeu& jeu)
 {
-    if (jeu.dansMenu || victoire(jeu) || defaite(jeu)) return;
+    if (jeu.dansMenu || jeu.enPause || victoire(jeu) || defaite(jeu)) return;
     if (jeu.cooldownTir > 0.0f) return;
 
     constexpr float w = 24.0f;
@@ -77,14 +111,19 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         jeu.tempsMenu += secondes;
         return;
     }
+    if (jeu.enPause) {
+        jeu.tempsMenu += secondes;
+        return;
+    }
     if (victoire(jeu) || defaite(jeu)) {
         jeu.propulseurActif = false;
         jeu.projectiles.clear();
+        jeu.projectilesEnnemis.clear();
         return;
     }
     if (!jeu.niveau.erreur.empty()) return;
 
-    constexpr float vitesse = 240.0f;
+    constexpr float vitesse = 310.0f;
     Rectangle& joueur = jeu.joueur;
     const float longueur = std::sqrt(dx * dx + dy * dy);
     if (longueur > 0.0f) {
@@ -208,6 +247,36 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         }
     }
 
+    ennemishooter(jeu, secondes);
+
+    for (Projectile& p : jeu.projectilesEnnemis) {
+        p.hitbox.x += p.vitesseX * secondes;
+        p.hitbox.y += p.vitesseY * secondes;
+    }
+
+    jeu.projectilesEnnemis.erase(
+        std::remove_if(jeu.projectilesEnnemis.begin(), jeu.projectilesEnnemis.end(),
+            [&jeu](const Projectile& p) {
+                if (p.hitbox.x + p.hitbox.w < 0.0f
+                    || p.hitbox.x > largeurFenetre
+                    || p.hitbox.y + p.hitbox.h < 0.0f
+                    || p.hitbox.y > hauteurFenetre) {
+                    return true;
+                }
+                if (seRecouvrent(jeu.joueur, p.hitbox)) {
+                    if (jeu.tempsInvincible <= 0.0f) {
+                        if (jeu.vies > 0) {
+                            jeu.vies -= p.damage;
+                        }
+                        jeu.tempsInvincible = 1.0f;
+                    }
+                    return true;
+                }
+                return false;
+            }),
+        jeu.projectilesEnnemis.end()
+    );
+
     jeu.projectiles.erase(
         std::remove_if(jeu.projectiles.begin(), jeu.projectiles.end(),
             [&jeu](const Projectile& p) {
@@ -260,3 +329,42 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
     );
 }
 
+void ennemishooter(Jeu& jeu, float secondes)
+{
+    if (jeu.dansMenu || jeu.enPause || victoire(jeu) || defaite(jeu)) return;
+    if (!jeu.niveau.erreur.empty()) return;
+
+    constexpr float w = 24.0f;
+    constexpr float h = 16.0f;
+
+    for (Ennemi& ennemi : jeu.ennemis) {
+        ennemi.cooldownTir = std::max(0.0f, ennemi.cooldownTir - secondes);
+
+        if (ennemi.hp > 0 && ennemi.hitbox.x < largeurFenetre && ennemi.cooldownTir <= 0.0f) {
+            const float x = ennemi.hitbox.x - w;
+            const float y = ennemi.hitbox.y + (ennemi.hitbox.h - h) * 0.5f;
+
+            if (ennemi.type == TypeEnnemi::Tank) {
+                for (float vy : { -150.0f, 0.0f, 150.0f }) {
+                    jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, 1, vy });
+                }
+                ennemi.cooldownTir = 2.0f;
+            }
+            else if (ennemi.type == TypeEnnemi::Basique) {
+                const float dx = (jeu.joueur.x + jeu.joueur.w * 0.5f) - (x + w * 0.5f);
+                const float dy = (jeu.joueur.y + jeu.joueur.h * 0.5f) - (y + h * 0.5f);
+                const float dist = std::sqrt(dx * dx + dy * dy);
+                constexpr float vitesse = 400.0f;
+                const float vx = (dist > 0.0f) ? (dx / dist) * vitesse : -vitesse;
+                const float vy = (dist > 0.0f) ? (dy / dist) * vitesse : 0.0f;
+
+                jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, vx, 1, vy });
+                ennemi.cooldownTir = 2.0f;
+            }
+            else {
+                jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, 1 });
+                ennemi.cooldownTir = (ennemi.type == TypeEnnemi::Rapide) ? 1.0f : 1.5f;
+            }
+        }
+    }
+}
