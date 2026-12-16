@@ -84,6 +84,6 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes);
 bool niveauTermine(const Jeu& jeu);
 bool victoire(const Jeu& jeu);
 bool defaite(const Jeu& jeu);
-void tirer(Jeu& jeu);
+bool tirer(Jeu& jeu);
 void ennemishooter(Jeu& jeu, float secondes);
 bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile);

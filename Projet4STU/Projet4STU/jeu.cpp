@@ -6,8 +6,7 @@
 #include <iostream>
 #include <string>
 
-namespace {
-    Ennemi creerEnnemi(int type, float x, float y)
+Ennemi creerEnnemi(int type, float x, float y)
     {
         switch (type) {
         case 1:
@@ -19,7 +18,7 @@ namespace {
         }
     }
 
-    std::string trouverCheminNiveau(int numero)
+std::string trouverCheminNiveau(int numero)
     {
         const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
         std::ifstream testLocal(nom);
@@ -36,7 +35,7 @@ namespace {
         }
         return "";
     }
-}
+
 
 void recommencer(Jeu& jeu)
 {
@@ -106,10 +105,10 @@ bool seRecouvrent(const Rectangle& ennemis, const Rectangle& projectile)
 }
 
 
-void tirer(Jeu& jeu)
+bool tirer(Jeu& jeu)
 {
-    if (jeu.dansMenu || jeu.enPause || victoire(jeu) || defaite(jeu)) return;
-    if (jeu.cooldownTir > 0.0f) return;
+    if (jeu.dansMenu || jeu.enPause || victoire(jeu) || defaite(jeu)) return false;
+    if (jeu.cooldownTir > 0.0f) return false;
 
     constexpr float w = 24.0f;
     constexpr float h = 16.0f;
@@ -118,6 +117,7 @@ void tirer(Jeu& jeu)
 
     jeu.projectiles.push_back(Projectile{ { x, y, w, h }, 600.0f });
     jeu.cooldownTir = 0.05f;
+    return true;
 }
 
 void avancer(Jeu& jeu, float dx, float dy, float secondes)

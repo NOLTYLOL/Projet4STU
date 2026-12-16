@@ -138,12 +138,14 @@ xcopy /E /I /Y "$(ProjectDir)level" "$(TargetDir)level\"</Command>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="affichage.cpp" />
     <ClCompile Include="niveau.cpp" />
+    <ClCompile Include="Sdl.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="affichage.h" />
     <ClInclude Include="background.h" />
     <ClInclude Include="jeu.h" />
     <ClInclude Include="niveau.h" />
+    <ClInclude Include="Sdl.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
