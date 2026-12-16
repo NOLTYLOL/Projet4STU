@@ -40,8 +40,8 @@ struct Projectile {
 
 struct Boss {
     Rectangle hitbox{ 860.0f, 140.0f, 300.0f, 320.0f };
-    int hp = 60;
-    int hpMax = 60;
+    int hp = 250;
+    int hpMax = 250;
     float tempsHit = 0.0f;
     float directionY = 1.0f;
     float cooldownTir = 1.6f;
