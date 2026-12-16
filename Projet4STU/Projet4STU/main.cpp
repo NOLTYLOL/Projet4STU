@@ -5,40 +5,8 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
 #include <algorithm>
-#include <fstream>
 #include <string>
 #include <iostream>
-
-void chargerNiveauCourant(Jeu& jeu, Background& background, int numero = 1, bool nouvellePartie = true)
-{
-    const int scoreSauvegarde = jeu.score;
-    const int viesSauvegarde = jeu.vies;
-    const Rectangle joueurSauvegarde = jeu.joueur;
-
-    jeu = Jeu{};
-    jeu.numeroNiveau = numero;
-
-    if (!nouvellePartie) {
-        jeu.score = scoreSauvegarde;
-        jeu.vies = viesSauvegarde;
-        jeu.joueur = joueurSauvegarde;
-        jeu.dansMenu = false;
-        jeu.tempsTransition = 2.0f;
-    }
-
-    const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
-    std::ifstream test(nom);
-    if (test) {
-        test.close();
-        chargerNiveau(nom, jeu.niveau);
-    }
-    else {
-        const char* base = SDL_GetBasePath();
-        const std::string chemin = std::string(base ? base : "") + nom;
-        chargerNiveau(chemin, jeu.niveau);
-    }
-    background.vitesse = jeu.niveau.vitesseDefilement;
-}
 
 SDL_Texture* chargerImage(SDL_Renderer* rendu, const char* nom)
 {
@@ -162,7 +130,7 @@ int main(int, char**)
     }
 
     Jeu jeu;
-    chargerNiveauCourant(jeu, background);
+    chargerNiveau(jeu, background);
     Uint64 precedent = SDL_GetTicksNS();
     bool enCours = true;
     int codeSortie = 0;
@@ -195,7 +163,7 @@ int main(int, char**)
                         }
                         else if (touche == SDL_SCANCODE_RETURN || touche == SDL_SCANCODE_SPACE) {
                             if (jeu.choixMenu == 0) {
-                                chargerNiveauCourant(jeu, background);
+                                chargerNiveau(jeu, background);
                                 jeu.dansMenu = false;
                             }
                             else if (jeu.choixMenu == 1) {
@@ -225,7 +193,7 @@ int main(int, char**)
                             jeu.enPause = false;
                         }
                         else if (jeu.choixPause == 1) {
-                            chargerNiveauCourant(jeu, background);
+                            chargerNiveau(jeu, background);
                             jeu.dansMenu = false;
                         }
                         else if (jeu.choixPause == 2) {
@@ -251,7 +219,7 @@ int main(int, char**)
                         }
                     }
                     else if (touche == SDL_SCANCODE_R) {
-                        chargerNiveauCourant(jeu, background);
+                        chargerNiveau(jeu, background);
                         jeu.dansMenu = false;
                     }
                 }
@@ -272,7 +240,7 @@ int main(int, char**)
 
         avancer(jeu, dx, dy, dt);
         if (jeu.numeroNiveau == 1 && niveauTermine(jeu)) {
-            chargerNiveauCourant(jeu, background, 2, false);
+            chargerNiveau(jeu, background, 2, false);
         }
         if (!jeu.dansMenu && !jeu.enPause && !victoire(jeu) && !defaite(jeu)) {
             avancerBackground(background, dt);

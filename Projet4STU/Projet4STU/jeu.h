@@ -1,5 +1,7 @@
 #pragma once
+#include "Background.h"
 #include "niveau.h"
+#include "Background.h"
 #include <array>
 #include <vector>
 #include <cstddef>
@@ -62,6 +64,7 @@ struct Jeu {
 };
 
 void recommencer(Jeu& jeu);
+void chargerNiveau(Jeu& jeu, Background& background, int numero = 1, bool nouvellePartie = true);
 void avancer(Jeu& jeu, float dx, float dy, float secondes);
 bool niveauTermine(const Jeu& jeu);
 bool victoire(const Jeu& jeu);

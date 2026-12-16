@@ -1,7 +1,10 @@
 #include "jeu.h"
+#include <SDL3/SDL_filesystem.h>
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <iostream>
+#include <string>
 
 namespace {
     Ennemi creerEnnemi(int type, float x, float y)
@@ -22,6 +25,37 @@ void recommencer(Jeu& jeu)
     Niveau sauvegarde = jeu.niveau;
     jeu = Jeu{};
     jeu.niveau = sauvegarde;
+}
+
+void chargerNiveau(Jeu& jeu, Background& background, int numero, bool nouvellePartie)
+{
+    const int scoreSauvegarde = jeu.score;
+    const int viesSauvegarde = jeu.vies;
+    const Rectangle joueurSauvegarde = jeu.joueur;
+
+    jeu = Jeu{};
+    jeu.numeroNiveau = numero;
+
+    if (!nouvellePartie) {
+        jeu.score = scoreSauvegarde;
+        jeu.vies = viesSauvegarde;
+        jeu.joueur = joueurSauvegarde;
+        jeu.dansMenu = false;
+        jeu.tempsTransition = 2.0f;
+    }
+
+    const std::string nom = "level/Level" + std::to_string(numero) + ".txt";
+    std::ifstream test(nom);
+    if (test) {
+        test.close();
+        chargerNiveau(nom, jeu.niveau);
+    }
+    else {
+        const char* base = SDL_GetBasePath();
+        const std::string chemin = std::string(base ? base : "") + nom;
+        chargerNiveau(chemin, jeu.niveau);
+    }
+    background.vitesse = jeu.niveau.vitesseDefilement;
 }
 
 bool niveauTermine(const Jeu& jeu)
