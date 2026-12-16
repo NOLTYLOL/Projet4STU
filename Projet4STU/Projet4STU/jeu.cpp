@@ -1,4 +1,5 @@
 #include "jeu.h"
+#include "Background.h"
 #include <SDL3/SDL_filesystem.h>
 #include <algorithm>
 #include <cmath>
