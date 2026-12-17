@@ -38,6 +38,9 @@ int main(int, char**)
         if (jeu.tirEnnemi) {
             jouerSonTirEnnemi(app);
         }
+        if (jeu.joueurHit) {
+            jouerSonJoueurHit(app);
+        }
         if (jeu.departTour) {
             app.background.departTour = true;
         }

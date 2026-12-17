@@ -123,6 +123,8 @@ bool tirer(Jeu& jeu)
 
 void avancer(Jeu& jeu, float dx, float dy, float secondes)
 {
+    jeu.tirEnnemi = false;
+    jeu.joueurHit = false;
     if (jeu.dansMenu) {
         jeu.tempsMenu += secondes;
         return;
@@ -198,6 +200,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
         if (jeu.tempsInvincible <= 0.0f && ennemi.hp > 0 && seRecouvrent(ennemi.hitbox, jeu.joueur)) {
             if (jeu.vies > 0) {
                 jeu.vies -= 1;
+                jeu.joueurHit = true;
             }
             jeu.tempsInvincible = 1.0f;
         }
@@ -252,12 +255,14 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
                     jeu.projectiles.push_back(Projectile{ { tirX, centreY, 24.0f, 16.0f }, -330.0f, 170.0f, 1, true });
                     boss.cooldownTir = 0.1f;
                 }
+                jeu.tirEnnemi = true;
             }
         }
 
         if (jeu.tempsInvincible <= 0.0f && boss.hp > 0 && seRecouvrent(boss.hitbox, jeu.joueur)) {
             if (jeu.vies > 0) {
                 jeu.vies -= 1;
+                jeu.joueurHit = true;
             }
             jeu.tempsInvincible = 1.0f;
         }
@@ -283,6 +288,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
                     if (jeu.tempsInvincible <= 0.0f) {
                         if (jeu.vies > 0) {
                             jeu.vies -= p.damage;
+                            jeu.joueurHit = true;
                         }
                         jeu.tempsInvincible = 1.0f;
                     }
@@ -305,6 +311,7 @@ void avancer(Jeu& jeu, float dx, float dy, float secondes)
                         if (jeu.tempsInvincible <= 0.0f) {
                             if (jeu.vies > 0) {
                                 jeu.vies -= 1;
+                                jeu.joueurHit = true;
                             }
                             jeu.tempsInvincible = 1.0f;
                         }
@@ -381,6 +388,7 @@ void ennemishooter(Jeu& jeu, float secondes)
                 jeu.projectilesEnnemis.push_back(Projectile{ { x, y, w, h }, -400.0f, 0.0f, 1, true });
                 ennemi.cooldownTir = (ennemi.type == TypeEnnemi::Rapide) ? 1.0f : 1.5f;
             }
+            jeu.tirEnnemi = true;
         }
     }
 }

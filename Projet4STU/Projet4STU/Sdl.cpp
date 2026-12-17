@@ -84,6 +84,7 @@ namespace {
 
         chargerSon(app.audioDevice, app.sonTir, "tir.wav", 0.35f);
         chargerSon(app.audioDevice, app.sonTirEnnemi, "tirEnnemi.wav", 0.35f);
+        chargerSon(app.audioDevice, app.sonJoueurHit, "joueurHit.wav", 0.5f);
         SDL_ResumeAudioDevice(app.audioDevice);
     }
 }
@@ -166,8 +167,14 @@ void jouerSonTirEnnemi(AppSDL& app)
     jouerSon(app.sonTirEnnemi);
 }
 
+void jouerSonJoueurHit(AppSDL& app)
+{
+    jouerSon(app.sonJoueurHit);
+}
+
 void quitterSDL(AppSDL& app)
 {
+    detruireSon(app.sonJoueurHit);
     detruireSon(app.sonTirEnnemi);
     detruireSon(app.sonTir);
     if (app.audioDevice != 0) {

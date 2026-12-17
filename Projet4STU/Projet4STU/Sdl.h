@@ -26,10 +26,12 @@ struct AppSDL {
     SDL_AudioDeviceID audioDevice = 0;
     Son sonTir;
     Son sonTirEnnemi;
+    Son sonJoueurHit;
 };
 
 bool initialiserSDL(AppSDL& app);
 void quitterSDL(AppSDL& app);
 void jouerSonTir(AppSDL& app);
 void jouerSonTirEnnemi(AppSDL& app);
+void jouerSonJoueurHit(AppSDL& app);
 void gererEvenements(Jeu& jeu, Background& background, bool& enCours);
