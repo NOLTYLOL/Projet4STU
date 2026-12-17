@@ -35,6 +35,9 @@ int main(int, char**)
         }
 
         avancer(jeu, dx, dy, dt);
+        if (jeu.tirEnnemi) {
+            jouerSonTirEnnemi(app);
+        }
         if (jeu.departTour) {
             app.background.departTour = true;
         }

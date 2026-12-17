@@ -24,34 +24,66 @@ namespace {
         }
     }
 
-    void chargerSonTir(AppSDL& app)
+    void chargerSon(SDL_AudioDeviceID device, Son& son, const char* nom, float volume)
     {
+        if (device == 0) return;
         const char* base = SDL_GetBasePath();
         if (!base) return;
 
-        const std::string chemin = std::string(base) + "assets/tir.wav";
+        const std::string chemin = std::string(base) + "assets/" + nom;
         SDL_AudioSpec spec{};
-        if (!SDL_LoadWAV(chemin.c_str(), &spec, &app.sonTirData, &app.sonTirTaille)) {
+        if (!SDL_LoadWAV(chemin.c_str(), &spec, &son.data, &son.taille)) {
             SDL_Log("Chargement audio %s : %s", chemin.c_str(), SDL_GetError());
             return;
         }
 
+        for (SDL_AudioStream*& flux : son.flux) {
+            flux = SDL_CreateAudioStream(&spec, nullptr);
+            if (flux) {
+                SDL_SetAudioStreamGain(flux, volume);
+                SDL_BindAudioStream(device, flux);
+            }
+        }
+    }
+
+    void jouerSon(Son& son)
+    {
+        if (!son.data || son.taille == 0) return;
+
+        SDL_AudioStream* flux = son.flux[son.index];
+        son.index = (son.index + 1) % static_cast<int>(son.flux.size());
+        if (!flux) return;
+
+        SDL_ClearAudioStream(flux);
+        SDL_PutAudioStreamData(flux, son.data, static_cast<int>(son.taille));
+    }
+
+    void detruireSon(Son& son)
+    {
+        for (SDL_AudioStream*& flux : son.flux) {
+            if (flux) {
+                SDL_DestroyAudioStream(flux);
+                flux = nullptr;
+            }
+        }
+        if (son.data) {
+            SDL_free(son.data);
+            son.data = nullptr;
+            son.taille = 0;
+        }
+        son.index = 0;
+    }
+
+    void initialiserAudio(AppSDL& app)
+    {
         app.audioDevice = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
         if (app.audioDevice == 0) {
             SDL_Log("Ouverture audio : %s", SDL_GetError());
-            SDL_free(app.sonTirData);
-            app.sonTirData = nullptr;
-            app.sonTirTaille = 0;
             return;
         }
 
-        for (SDL_AudioStream*& flux : app.fluxTir) {
-            flux = SDL_CreateAudioStream(&spec, nullptr);
-            if (flux) {
-                SDL_SetAudioStreamGain(flux, 0.35f);
-                SDL_BindAudioStream(app.audioDevice, flux);
-            }
-        }
+        chargerSon(app.audioDevice, app.sonTir, "tir.wav", 0.35f);
+        chargerSon(app.audioDevice, app.sonTirEnnemi, "tirEnnemi.wav", 0.35f);
         SDL_ResumeAudioDevice(app.audioDevice);
     }
 }
@@ -120,38 +152,27 @@ bool initialiserSDL(AppSDL& app)
     }
 
     app.imageBoss = chargerImage(app.rendu, "boss.png");
-    chargerSonTir(app);
+    initialiserAudio(app);
     return true;
 }
 
 void jouerSonTir(AppSDL& app)
 {
-    if (!app.sonTirData || app.sonTirTaille == 0) return;
+    jouerSon(app.sonTir);
+}
 
-    SDL_AudioStream* flux = app.fluxTir[app.indexFluxTir];
-    app.indexFluxTir = (app.indexFluxTir + 1) % static_cast<int>(app.fluxTir.size());
-    if (!flux) return;
-
-    SDL_ClearAudioStream(flux);
-    SDL_PutAudioStreamData(flux, app.sonTirData, static_cast<int>(app.sonTirTaille));
+void jouerSonTirEnnemi(AppSDL& app)
+{
+    jouerSon(app.sonTirEnnemi);
 }
 
 void quitterSDL(AppSDL& app)
 {
-    for (SDL_AudioStream*& flux : app.fluxTir) {
-        if (flux) {
-            SDL_DestroyAudioStream(flux);
-            flux = nullptr;
-        }
-    }
+    detruireSon(app.sonTirEnnemi);
+    detruireSon(app.sonTir);
     if (app.audioDevice != 0) {
         SDL_CloseAudioDevice(app.audioDevice);
         app.audioDevice = 0;
-    }
-    if (app.sonTirData) {
-        SDL_free(app.sonTirData);
-        app.sonTirData = nullptr;
-        app.sonTirTaille = 0;
     }
     detruireTexture(app.imageBoss);
     detruireTexture(app.imageDefaite);

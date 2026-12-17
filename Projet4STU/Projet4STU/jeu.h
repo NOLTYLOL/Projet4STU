@@ -74,6 +74,7 @@ struct Jeu {
     float tempsMenu = 0.0f;
     float tempsTransition = 0.0f;
     bool departTour = false;
+    bool tirEnnemi = false;
     Boss boss;
     Niveau niveau;
 };

@@ -4,6 +4,13 @@
 #include <SDL3/SDL.h>
 #include <array>
 
+struct Son {
+    std::array<SDL_AudioStream*, 8> flux{};
+    int index = 0;
+    Uint8* data = nullptr;
+    Uint32 taille = 0;
+};
+
 struct AppSDL {
     SDL_Window* fenetre = nullptr;
     SDL_Renderer* rendu = nullptr;
@@ -17,13 +24,12 @@ struct AppSDL {
     SDL_Texture* imageDefaite = nullptr;
     SDL_Texture* imageBoss = nullptr;
     SDL_AudioDeviceID audioDevice = 0;
-    std::array<SDL_AudioStream*, 8> fluxTir{};
-    int indexFluxTir = 0;
-    Uint8* sonTirData = nullptr;
-    Uint32 sonTirTaille = 0;
+    Son sonTir;
+    Son sonTirEnnemi;
 };
 
 bool initialiserSDL(AppSDL& app);
 void quitterSDL(AppSDL& app);
 void jouerSonTir(AppSDL& app);
+void jouerSonTirEnnemi(AppSDL& app);
 void gererEvenements(Jeu& jeu, Background& background, bool& enCours);
